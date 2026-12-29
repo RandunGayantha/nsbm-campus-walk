@@ -1,0 +1,9 @@
+node_modules/
+# private source photos
+images/
+me/
+# large downloaded tool data
+tools/mhpack/
+tools/mh/
+tools/mh2/
+tools/mocap/

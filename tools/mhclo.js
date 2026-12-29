@@ -1,0 +1,11 @@
+// Reads MakeHuman clothes and hair (CC0) and fits them to a body shape.
+const fs=require('fs'),path=require('path');
+exports.load=dir=>{const nm=path.basename(dir),L=fs.readFileSync(path.join(dir,nm+'.mhclo'),'utf8').split(/\r?\n/),o={rows:[],del:new Set(),sc:{}};let mode='',obj=nm+'.obj';for(const l of L){const p=l.trim().split(/\s+/);if(!p[0]||p[0][0]==='#')continue;if(/^[xyz]_scale$/.test(p[0]))o.sc[p[0][0]]=p.slice(1).map(Number);else if(p[0]==='obj_file')obj=p[1];else if(p[0]==='verts'){mode='v'}else if(p[0]==='delete_verts')mode='d';else if(/^-?\d/.test(p[0])){if(mode!=='d'){const n=p.map(Number);o.rows.push(n.length===1?[n[0],n[0],n[0],1,0,0,0,0,0]:n)}else for(let i=0;i<p.length;i++){if(p[i+1]==='-'){for(let k=+p[i];k<=+p[i+2];k++)o.del.add(k);i+=2}else o.del.add(+p[i])}}}
+  o.vt=[];o.F=[];for(const l of fs.readFileSync(path.join(dir,obj),'utf8').split('\n')){const p=l.trim().split(/\s+/);if(p[0]==='vt')o.vt.push([+p[1],+p[2]]);else if(p[0]==='f'){const f=p.slice(1).map(x=>x.split('/').map(n=>+n-1)).map(c=>[c[0],c[1]||0]);if(f.length===3)f.push(f[2]);o.F.push(f)}}
+  o.nv=o.rows.length;return o};
+exports.fit=(o,V,MW)=>{const s=['x','y','z'].map((a,i)=>{const c=o.sc[a];return c?Math.abs(V[c[0]][i]-V[c[1]][i])/c[2]:1});const P=[],W=[];for(const[a,b,c,u,v,w,x,y,z]of o.rows){P.push([0,1,2].map(i=>V[a][i]*u+V[b][i]*v+V[c][i]*w+[x,y,z][i]*s[i]));const q=MW[a].map((m,i)=>Math.max(0,m*u+MW[b][i]*v+MW[c][i]*w)),t=q.reduce((p,m)=>p+m,0)||1;W.push(q.map(m=>m/t))}return{P,W}};
+/* connected pieces, so shirt and trousers can be told apart */
+exports.pieces=o=>{const r=[...Array(o.nv).keys()],f=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i};for(const q of o.F)for(let k=1;k<4;k++)r[f(q[0][0])]=f(q[k][0]);return r.map((_,i)=>f(i))};
+/* the same, but by picture islands (some shirts and trousers share their edge points): one number per face */
+exports.islands=o=>{const r=[...Array(o.vt.length).keys()],f=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i};for(const q of o.F)for(let k=1;k<4;k++)r[f(q[0][1])]=f(q[k][1]);return o.F.map(q=>f(q[0][1]))};
+exports.isTop=(o,P,line)=>{const I=exports.islands(o),m={};o.F.forEach((f,i)=>{const a=m[I[i]]=m[I[i]]||[1e9,-1e9];for(const c of f){a[0]=Math.min(a[0],P[c[0]][1]);a[1]=Math.max(a[1],P[c[0]][1])}});return o.F.map((_,i)=>(m[I[i]][0]+m[I[i]][1])/2>line)};

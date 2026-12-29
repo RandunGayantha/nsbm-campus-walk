@@ -1,0 +1,25 @@
+# NSBM Campus Walk
+
+Walk around a 3D copy of NSBM Green University in the browser. Student project, not an official NSBM website.
+
+**Play:** https://randungayantha.github.io/nsbm-campus-walk/ (computer or phone)
+
+On a computer you can also download this folder and open `index.html` in Chrome or Edge without internet.
+
+Phone: left thumb walks (push far to run), right thumb looks round, two fingers on the right side zoom. `HD` switches between fast and best graphics. Add `?full` or `?lite` to the address to choose the computer or phone version by hand.
+
+- `src/layout.js` holds the campus map, traced from `images/NSBM_Green_University_Sri_Lanka.jpg`. Change roads and building shapes here.
+- `src/campus.js` holds how each building looks, the signs, and the things on the ground.
+- `src/details.js` holds the close-up things from the ground photos: entrances, steps, stone walls, pond terrace, theatre, gate water wall, globe, shop.
+- `src/life.js` holds the benches, bins, drain covers, fallen leaves and birds.
+- `src/post.js` holds the finishing passes: contact shade, glow, sharpening, film look. Key G switches between best and fast graphics.
+- `tools/face.js` shapes the player's head from the photos in `me/`. To rebuild the player: `cd tools`, then `node build-people.js . ../people.js` (needs ffmpeg).
+- `src/people.js` moves the people. The walk and run come from recordings of real people; standing and talking are made by hand in `tools/build-motion.js`, which writes `src/motion.js`.
+- `wardrobe.js` holds clothes, hair and skin pictures (`node tools/build-wardrobe.js`). `surfaces.js` holds the road, wall, stone and bark photos (`node tools/build-textures.js <folder with ambientCG downloads>`).
+- If the player's body changes, run `build-people.js` first, then `build-motion.js`, then `build.js`.
+- Privacy: `people.js` contains the player's face picture. Anyone who gets the game files gets that picture.
+- `mobile/` holds the small files for phones. After changing `assets.js`, `surfaces.js`, `wardrobe.js` or `people.js`, run `node tools/build-mobile.js` (needs ffmpeg). `src/device.js` picks computer or phone settings.
+- The source photos (`images/`, `me/`) and the large MakeHuman and motion files (`tools/mh*`, `tools/mocap`) are not in this repository.
+- After a change, run `node tools/build.js` (the first time, run `npm install` inside `tools/`). Do not edit `game.js` by hand.
+
+Textures and sky: ambientCG.com (CC0). People, clothes, hair and skin: MakeHuman (CC0). Movement: the data used in this project was obtained from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. 3D engine: three.js (MIT).
