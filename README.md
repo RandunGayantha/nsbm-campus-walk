@@ -11,6 +11,8 @@ Phone: left thumb walks (push far to run), right thumb looks round, two fingers 
 - `src/layout.js` holds the campus map, traced from `images/NSBM_Green_University_Sri_Lanka.jpg`. Change roads and building shapes here.
 - `src/campus.js` holds how each building looks, the signs, and the things on the ground.
 - `src/details.js` holds the close-up things from the ground photos: entrances, steps, stone walls, pond terrace, theatre, gate water wall, globe, shop.
+- `src/terrain.js` holds the shape of the land (the campus stands on a hill; heights from public SRTM data and photos). Everything is laid out flat and `hill(x, z)` lifts it. Change road heights in the list `P` and building levels in `LV`.
+- `src/extras.js` holds the places from the December 30 photos: C1 steps, the staircase with the Barista cafe, radio mast, unfinished tower, memorial stone, signs.
 - `src/life.js` holds the benches, bins, drain covers, fallen leaves and birds.
 - `src/post.js` holds the finishing passes: contact shade, glow, sharpening, film look. Key G switches between best and fast graphics.
 - `tools/face.js` shapes the player's head from the photos in `me/`. To rebuild the player: `cd tools`, then `node build-people.js . ../people.js` (needs ffmpeg).
@@ -22,4 +24,4 @@ Phone: left thumb walks (push far to run), right thumb looks round, two fingers 
 - The source photos (`images/`, `me/`) and the large MakeHuman and motion files (`tools/mh*`, `tools/mocap`) are not in this repository.
 - After a change, run `node tools/build.js` (the first time, run `npm install` inside `tools/`). Do not edit `game.js` by hand.
 
-Textures and sky: ambientCG.com (CC0). People, clothes, hair and skin: MakeHuman (CC0). Movement: the data used in this project was obtained from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. 3D engine: three.js (MIT).
+Textures and sky: ambientCG.com (CC0). People, clothes, hair and skin: MakeHuman (CC0). Movement: the data used in this project was obtained from mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Land heights: NASA SRTM through opentopodata.org; positions checked with OpenStreetMap (© OpenStreetMap contributors). 3D engine: three.js (MIT).

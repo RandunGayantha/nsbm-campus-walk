@@ -41,7 +41,7 @@ addEventListener('error',function(e){fail(e.error||e.message)});addEventListener
 (function(){var o=console.error;console.error=function(){o.apply(console,arguments);var s=[].slice.call(arguments).join(' ');if(/THREE|shader|WebGL/i.test(s))fail(s)}})();</script>
 <script>
 /* phones and tablets get smaller files and lighter graphics. Add ?full or ?lite to the address to choose by hand. */
-(function(){var VERSION='my8b3fhv',q=location.search,coarse=matchMedia('(pointer: coarse)').matches,lite=/[?&]lite/.test(q)||(coarse&&!/[?&]full/.test(q)),n=0;
+(function(){var VERSION='my9mmv6u',q=location.search,coarse=matchMedia('(pointer: coarse)').matches,lite=/[?&]lite/.test(q)||(coarse&&!/[?&]full/.test(q)),n=0;
 if(lite)try{n=+sessionStorage.nsbmBoot||0;sessionStorage.nsbmBoot=n+1}catch(e){}
 /* started twice without ever running well: the phone ran out of memory, so use the lightest settings */
 window.LITE=lite?(n>=2||navigator.deviceMemory<=2?2:1):0;if(lite)document.body.classList.add('touch');

@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import * as L from './layout.js';
 import { building, box, bar, face, edge, flat, arcBar, sign, posts, zones, vines, roofBush, COL, Zone } from './buildings.js';
 import { hook, canvasTex, rr, rnd, clamp } from './gfx.js';
+import { hill, at, tagged, LV, RING, STAIR } from './terrain.js';
 const W = L.W, PI = Math.PI, D = PI / 180, O = [0, 0], pol = (r, a) => [Math.sin(a * D) * r, -Math.cos(a * D) * r], Zo = k => zones[k] || (zones[k] = new Zone());
 const std = (c, r = .85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
-export const hedges = [], planters = []; // plants that stand on walls and in stone boxes: [x, z, y, size]
+export const hedges = tagged(), planters = tagged(); // plants that stand on walls and in stone boxes: [x, z, y, size]
 export const ang = e => Math.atan2(e.m[0], -e.m[1]) / D;
 const hit = (x, z, r) => posts.push([x, z, r]), hitArc = (r, a0, a1, w) => { const n = Math.max(1, Math.ceil((a1 - a0) * D * r / (w * 1.2))); for (let i = 0; i <= n; i++) hit(...pol(r, a0 + (a1 - a0) * i / n), w) };
 const vine = (r, a, y, s) => { const [x, z] = pol(r, a); vines.push({ p: [x, y, z], n: [-Math.sin(a * D), Math.cos(a * D)], s }) }, look = e => Math.atan2(e.n[0], e.n[1]);
@@ -71,7 +72,7 @@ export function computing(scene, ground) {
   { const s = pol(F.r - .14, -48.4); sign(scene, 'FACULTY OF COMPUTING', s[0], 3.35, s[1], 48.4 * D, .55, '#dcdad4') }
   for (const a of [-44.3, -42.6, -40.9]) { const [x, y] = pol(85.6, a); box(z, x, 0, y, .7, 4, .9, COL.mid, -a * D); hit(x, y, .55) }
   /* solar panels on the business faculty's hall */
-  { const c = Zo('c1'), P = [[764, 311.5], [840, 323], [831.5, 374], [757, 363]].map(q => W(q[0], q[1], 18)), at = (u, v) => [0, 1].map(k => (P[0][k] * (1 - u) + P[1][k] * u) * (1 - v) + (P[3][k] * (1 - u) + P[2][k] * u) * v), ry = -Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]); for (let i = 0; i < 6; i++) for (const u of [.23, .77]) { const [x, y] = at(u, (i + .5) / 6); box(c, x, 18.25, y, 9, .12, 2.3, [.015, .03, .10], ry) } }
+  at(LV.C1D, () => { const c = Zo('c1'), P = [[764, 311.5], [840, 323], [831.5, 374], [757, 363]].map(q => W(q[0], q[1], 18)), at = (u, v) => [0, 1].map(k => (P[0][k] * (1 - u) + P[1][k] * u) * (1 - v) + (P[3][k] * (1 - u) + P[2][k] * u) * v), ry = -Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]); for (let i = 0; i < 6; i++) for (const u of [.23, .77]) { const [x, y] = at(u, (i + .5) / 6); box(c, x, L.B.C1D.h + .25, y, 9, .12, 2.3, [.015, .03, .10], ry) } })
 }
 
 /* ---------- open air theatre ---------- */
@@ -160,8 +161,8 @@ export function hostelPorch(r) { const e = r.es.filter(q => q.n[1] > .4).sort((a
 
 /* ---------- stone walls along the main road ---------- */
 export function roadWalls(ground) {
-  const p = L.ROADS[0].p, z = Zo('a'), az = (x, q) => Math.atan2(x, -q) / D, near = (x, q) => Math.hypot(x, q) < 80; const run = (off, ok, h, plants) => { let last = null; for (let i = 1; i < p.length - 1; i += 2) {
-    const a = p[i - 1], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = p[i][0] - (b[1] - a[1]) / l * off, q = p[i][1] + (b[0] - a[0]) / l * off, good = ok(x, q) && ground.bld(x, q) > .7 && ground.road(x, q) > 2.7; if (!good) { last = null; continue }
+  const p = L.ROADS[0].p, z = Zo('a'), az = (x, q) => Math.atan2(x, -q) / D, near = (x, q) => Math.hypot(x, q) < 80; const run = (off, ok, h0, plants) => { let last = null, h = h0; for (let i = 1; i < p.length - 1; i += 2) {
+    const a = p[i - 1], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = p[i][0] - (b[1] - a[1]) / l * off, q = p[i][1] + (b[0] - a[0]) / l * off, k = (Math.abs(off) + 3) / Math.abs(off), bank = hill(p[i][0] + (x - p[i][0]) * k, p[i][1] + (q - p[i][1]) * k) - hill(x, q), gap = (x < 0 && q > 56 && q < 68) || (near(x, q) && Math.hypot(x, q) > 66 && az(x, q) > -31 && az(x, q) < 5) || ground.cob(x, q) < .5, good = !gap && (ok(x, q) || Math.abs(bank) > .7) && ground.bld(x, q) > .7 && ground.road(x, q) > 2.7; { const t = clamp(bank > 0 ? h0 + bank * .75 : bank < -.7 ? .85 : h0, .4, 3.2); h = last ? h + (t - h) * .22 : t } if (!good) { last = null; continue }
     if (last) { const e = edge(last, [x, q], z); if (e.len < 5 && e.len > .1) { bar(e, -.03, e.len + .03, 0, h, -.22, .22, COL.rubble); bar(e, -.03, e.len + .03, h, h + .1, -.3, .3, COL.cap); const n = Math.ceil(e.len / .55); for (let j = 0; j < n; j++) { const c = e.P(e.len * (j + .5) / n, 0); hit(c[0], c[2], .34) } if (plants) for (let j = 0; j < 3; j++) { const c = e.P(e.len * (j + .5) / 3, 0, .75 * (e.n[0] * (last[0] - p[i][0]) + e.n[1] * (last[1] - p[i][1]) > 0 ? 1 : -1)); hedges.push([c[0], c[2], h * .75, 1.15]) } } } last = [x, q] } };
   run(8.35, (x, q) => x < -10 && q > 63 && q < 99, .9, false); run(8.35, (x, q) => near(x, q) && az(x, q) > -78 && az(x, q) < -60, 1.0, true); run(8.35, (x, q) => near(x, q) && ((az(x, q) > -60 && az(x, q) < 12) || (az(x, q) > 26 && az(x, q) < 80)), .4, false); run(8.35, (x, q) => x > 10 && q > 70 && q < 92, .8, true);
   run(-8.35, (x, q) => near(x, q) && ((az(x, q) > -44.5 && az(x, q) < -30) || (az(x, q) > 14 && az(x, q) < 26)), .85, false); run(-8.35, (x, q) => x > 10 && q > 12 && q < 42, 1.0, true);
@@ -179,8 +180,8 @@ export function backs() {
 export function engineering(e, k) {
   const z = e.z, f = k > 0 ? e : edge(e.b, e.a, z), l = f.len, out = clamp(Math.hypot(...f.m) - 76.8, 2.2, 9), m = l / 2; bar(f, m - 2.7, m + 2.7, 3.7, 4.15, 0, out, COL.white); bar(f, m - 2.4, m + 2.4, .1, .2, 0, out, COL.step);
   for (const u of [-2.3, 2.3]) for (const o of [out - .4, out * .45]) { bar(f, m + u - .2, m + u + .2, 0, 3.7, o - .2, o + .2, COL.white); const p = f.P(m + u, 0, o); hit(p[0], p[2], .32) }
-  building('C3M', { zone: 'c3', floors: 4, roof: 'conc', style: () => 'ribbon', col: () => COL.block }); const p = L.B.C3M.p, x = (p[0][0] + p[1][0]) / 2, y = (p[0][1] + p[1][1]) / 2, ry = -Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]);
-  box(z, x, 0, y, 4.6, 14.6, 3, COL.blueg, ry, 'metal'); for (let h = 1.8; h < 14; h += 1.8) box(z, x, h, y, 4.7, .1, 3.1, COL.frame, ry); hit(x, y, 2.6);
+  at(LV.C3M, () => { building('C3M', { zone: 'c3', floors: 4, roof: 'conc', style: () => 'ribbon', col: () => COL.block }); const p = L.B.C3M.p, x = (p[0][0] + p[1][0]) / 2, y = (p[0][1] + p[1][1]) / 2, ry = -Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]);
+  box(z, x, 0, y, 4.6, 14.6, 3, COL.blueg, ry, 'metal'); for (let h = 1.8; h < 14; h += 1.8) box(z, x, h, y, 4.7, .1, 3.1, COL.frame, ry); hit(x, y, 2.6) });
 }
 /** roof with a ridge along the long side; p = a, b, c, d with a-b and d-c the long sides */
 function gable(z, p, h, rise, ov) {
@@ -190,8 +191,8 @@ function gable(z, p, h, rise, ov) {
 }
 /** canteen: white house on a stone base under a green tiled roof, with a tiled porch towards the road */
 export function canteen() {
-  const z = Zo('c3'); L.B.CANT.h = 7; building('CANT', { zone: 'c3', floors: 2, roof: 'conc', style: e => f => f ? 'sq' : e.len > 14 ? 'panels' : 'base', col: () => f => f ? COL.white : COL.rubble, para: 0 }); gable(z, L.B.CANT.p, 7.05, 3, 1.3);
-  const p = L.B.CAN2.p; gable(z, p, 3.7, 1.9, .8); p.forEach((a, i) => { const b = p[(i + 1) % 4], n = i % 2 ? 1 : 3; for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; box(z, x, 0, y, .55, 3.75, .55, COL.white); hit(x, y, .42) } });
+  const z = Zo('c3'); L.B.CANT.h = 7; building('CANT', { zone: 'c3', floors: 2, roof: 'conc', style: e => f => f ? 'sq' : e.len > 14 ? 'panels' : 'base', col: () => f => f ? COL.white : COL.rubble, para: 0 }); at(LV.CANT, () => gable(z, L.B.CANT.p, 7.05, 3, 1.3));
+  at(LV.CAN2, () => { const p = L.B.CAN2.p; gable(z, p, 3.7, 1.9, .8); p.forEach((a, i) => { const b = p[(i + 1) % 4], n = i % 2 ? 1 : 3; for (let k = 0; k < n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; box(z, x, 0, y, .55, 3.75, .55, COL.white); hit(x, y, .42) } }) });
 }
 export function gymRoof() { const z = Zo('e'), p = L.B.E1G.p, n = 8, h = L.B.E1G.h + .95, at = (u, v) => { const a = [0, 1].map(k => (p[0][k] * (1 - u) + p[1][k] * u) * (1 - v) + (p[3][k] * (1 - u) + p[2][k] * u) * v); return [a[0], h + 2.1 * (1 - (2 * v - 1) ** 2), a[1]] }; for (let i = 0; i < n; i++) { const s = (2 * (i + .5) / n - 1); z.metal.quad(at(.01, i / n), at(.99, i / n), at(.99, (i + 1) / n), at(.01, (i + 1) / n), [0, .97, .24 * s], null, COL.roofw) } for (const [u, s] of [[.01, -1], [.99, 1]]) for (let i = 0; i < n; i++) { const a = at(u, i / n), b = at(u, (i + 1) / n); z.wall.quad([a[0], h - .1, a[2]], [b[0], h - .1, b[2]], b, a, [s, 0, 0], null, COL.white) } }
 
@@ -199,7 +200,7 @@ export function gymRoof() { const z = Zo('e'), p = L.B.E1G.p, n = 8, h = L.B.E1G
 export const streetTrees = [];
 export function street() {
   const z = Zo('gate'), m = 214.5; for (const [a, b] of [[-185, -36], [12, 225]]) { box(z, (a + b) / 2, -.05, m, b - a, .23, 1.7, COL.conc); flat(z, [[a, m - .7], [b, m - .7], [b, m + .7], [a, m + .7]], .19, undefined, 'lawn'); for (let x = a + 3; x < b; x += 7.5) { streetTrees.push([x, m, .62]); hit(x, m, .3) } for (let x = a + 1; x < b; x += 2.5) hedges.push([x, m + rr(-.2, .2), .38, .7]) }
-  const block = (x, y, w, d, h, ry, fl, br) => { const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, y - u * s + v * c]; box(z, x, 0, y, w, h, d, COL.white, ry); box(z, x, h, y, w + .5, .5, d + .5, COL.cap, ry);
+  const block = (x, y, ...r) => at(hill(x, y), () => block0(x, y, ...r)), block0 = (x, y, w, d, h, ry, fl, br) => { const c = Math.cos(ry), s = Math.sin(ry), at = (u, v) => [x + u * c + v * s, y - u * s + v * c]; box(z, x, 0, y, w, h, d, COL.white, ry); box(z, x, h, y, w + .5, .5, d + .5, COL.cap, ry);
     for (const [u, bw] of br) { const q = at(u * w, -.12); box(z, q[0], 0, q[1], bw, h + 1.2, d + .9, COL.brick, ry) }
     for (let f = 0; f < fl; f++) { const y0 = h / fl * f + 1.1, n = Math.round(w / 2.8), k = Math.round(d / 3.4); for (let i = 0; i < n; i++) { const u = ((i + .5) / n - .5) * w; if (br.some(([a, bw]) => Math.abs(u - a * w) < bw / 2 + .7)) continue; const q = at(u, -d / 2 - .03); box(z, q[0], y0, q[1], 1.3, 1.5, .1, [.035, .05, .055], ry) } for (const e of [-1, 1]) for (let i = 0; i < k; i++) { const q = at(e * (w / 2 + .03), ((i + .5) / k - .5) * d); box(z, q[0], y0, q[1], .1, 1.5, 1.5, [.035, .05, .055], ry) } } };
   block(82, 292, 36, 28, 9, .1, 2, []); block(36, 286, 30, 22, 15, .3, 4, [[.36, 6]]); block(40, 316, 24, 34, 17, -.35, 4, [[-.4, 5], [.4, 5]]); block(-13, 306, 24, 46, 18, -.12, 5, [[0, 13]]); block(-60, 314, 22, 50, 23, -.22, 6, [[.38, 6]]);

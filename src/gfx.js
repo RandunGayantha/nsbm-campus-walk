@@ -1,19 +1,34 @@
 // Lighting model shared by every material: stored sun shadow + moving shadow, sky occlusion volume, sunlight bounce, haze.
 import * as THREE from 'three';
 import { LITE, pick } from './device.js';
+import * as L from './layout.js';
+import { heights, NX as HX, NZ as HZ, CELL as HC } from './terrain.js';
 const C = THREE.ShaderChunk;
 export const sunDir = new THREE.Vector3(.55, .62, .6).normalize();
-export const G = { uVis: { value: null }, uV0: { value: new THREE.Vector3() }, uV1: { value: new THREE.Vector3(1, 1, 1) }, uSunDir: { value: sunDir }, uFogSun: { value: new THREE.Vector3(.98, .94, .86) }, uBounce: { value: new THREE.Vector3(.17, .155, .125) }, uTime: { value: 0 }, tN: { value: null }, tN3: { value: null } };
+export const G = { uVis: { value: null }, uV0: { value: new THREE.Vector3() }, uV1: { value: new THREE.Vector3(1, 1, 1) }, uSunDir: { value: sunDir }, uFogSun: { value: new THREE.Vector3(.98, .94, .86) }, uBounce: { value: new THREE.Vector3(.17, .155, .125) }, uTime: { value: 0 }, tN: { value: null }, tN3: { value: null }, tHill: { value: null }, uHill: { value: new THREE.Vector4(L.BOUNDS.x0 - HC / 2, L.BOUNDS.z0 - HC / 2, 1 / (HX * HC), 1 / (HZ * HC)) } };
+{ const t = G.tHill.value = new THREE.DataTexture(Uint16Array.from(heights, THREE.DataUtils.toHalfFloat), HX, HZ, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 2; t.needsUpdate = true }
 const base = function (s) { Object.assign(s.uniforms, G) };
 THREE.Material.prototype.onBeforeCompile = base;
 
-C.common += `\nvarying vec3 vWPos;\n`;
-C.project_vertex += `
-{ vec4 wp_ = vec4( transformed, 1.0 );
+/* the whole campus is laid out flat; vWPos keeps that flat place (for dirt, shade and patterns) and the vertex is lifted onto the land */
+C.common += `\nvarying vec3 vWPos; uniform highp sampler2D tHill; uniform highp vec4 uHill; float hill( vec2 p ) { return texture2D( tHill, ( p - uHill.xy ) * uHill.zw ).r; }\n`;
+C.worldpos_vertex = '\nvec4 worldPosition = wp_;\n';
+C.project_vertex = `
+vec4 wp_ = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
-  wp_ = instanceMatrix * wp_;
+  mat4 im_ = instanceMatrix; float il_ = im_[ 0 ][ 3 ]; im_[ 0 ][ 3 ] = 0.0; wp_ = im_ * wp_; /* plants carry the level they stand on in an unused place of their matrix */
 #endif
-  vWPos = ( modelMatrix * wp_ ).xyz; }
+wp_ = modelMatrix * wp_; vWPos = wp_.xyz;
+#if defined( LIFT_A )
+  vWPos.y -= aL;
+#elif ! defined( NOBEND )
+#ifdef USE_INSTANCING
+  wp_.y += il_ != 0.0 ? il_ - 1000.0 : hill( wp_.xz );
+#else
+  wp_.y += hill( wp_.xz );
+#endif
+#endif
+vec4 mvPosition = viewMatrix * wp_; gl_Position = projectionMatrix * mvPosition;
 `;
 C.fog_pars_fragment += `
 uniform highp sampler3D uVis; uniform vec3 uV0; uniform vec3 uV1; uniform vec3 uSunDir; uniform vec3 uFogSun; uniform vec3 uBounce;
@@ -96,8 +111,8 @@ float zF( vec3 p ) { return 0.6 * zN( p ) + 0.4 * zN( p * 2.17 + 3.1 ); }
 export function hook(m, key, o = {}) {
   m.onBeforeCompile = s => {
     base(s); Object.assign(s.uniforms, o.uniforms || {});
-    const vars = o.vars || '';
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + vars + (o.vertPars || ''));
+    const vars = (o.vars || '');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (o.lift ? '#define LIFT_A\nattribute float aL;\n' : '') + vars + (o.vertPars || ''));
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE + vars + (o.fragPars || ''));
     const inc = x => '#include <' + x + '>';
     for (const [n, c] of o.vert || []) s.vertexShader = s.vertexShader.replace(inc(n), () => c.includes('@') ? c.replace('@', inc(n)) : inc(n) + '\n{\n' + c + '\n}\n');

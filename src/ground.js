@@ -1,6 +1,7 @@
 // Ground: every area is painted once, turned into distance maps, and then roads, kerbs, paving and lawns get crisp edges from them.
 import * as THREE from 'three';
 import * as L from './layout.js';
+import { NX as HX, NZ as HZ, CELL as HC } from './terrain.js';
 import { hook, photo, canvasTex, clamp, lerp, ss, rr } from './gfx.js';
 const CELL = .35, { x0, z0, w, d } = L.BOUNDS, NX = Math.round(w / CELL), NZ = Math.round(d / CELL), N = NX * NZ, INF = 1e6;
 function paint(draw) { // -> coverage 0..1
@@ -41,7 +42,7 @@ export function buildGround(scene, noise) {
     vec4 sd( sampler2D t, vec2 p ) { return texture2D( t, ( p - uB0 ) / uBS ); }
     vec3 two( sampler2D t, vec2 u, float n ) { return mix( texture2D( t, u ).rgb, texture2D( t, mat2( 0.8, 0.6, -0.6, 0.8 ) * u * 0.73 + 0.37 ).rgb, smoothstep( 0.35, 0.65, n ) ); }
     vec3 slabs( sampler2D t, vec2 p ) { return texture2D( t, p / 2.4 ).rgb; }\n`;
-  const flatN = `{ vec3 nw = normalize( vec3( gN.x * gK, 1.0, - gN.y * gK ) ); normal = normalize( ( viewMatrix * vec4( nw, 0.0 ) ).xyz ); }`;
+  const flatN = `{ vec2 hp = vWPos.xz; vec2 hs = vec2( hill( hp + vec2( 1.5, 0.0 ) ) - hill( hp - vec2( 1.5, 0.0 ) ), hill( hp + vec2( 0.0, 1.5 ) ) - hill( hp - vec2( 0.0, 1.5 ) ) ) / 3.0; vec3 nw = normalize( vec3( gN.x * gK - hs.x, 1.0, - gN.y * gK - hs.y ) ); normal = normalize( ( viewMatrix * vec4( nw, 0.0 ) ).xyz ); }`;
   const roadM = hook(new THREE.MeshStandardMaterial({ roughness: .9 }), 'road', {
     uniforms: { ...U, tA: { value: asp }, tAN: { value: aspN }, tP: { value: cream }, tA2: { value: asp2 }, tA2N: { value: asp2N } }, fragPars: pars + 'uniform sampler2D tA2; uniform sampler2D tA2N; uniform sampler2D tA; uniform sampler2D tAN; uniform sampler2D tP; float gR; vec2 gN; float gK;',
     frag: [['map_fragment', `vec2 p = vWPos.xz; vec4 a = sd( uT1, p ) * 12.0 - 6.0, b = sd( uT2, p ); vec4 n = texture2D( tN, p / 23.0 ), n2 = texture2D( tN, p / 5.0 );
@@ -79,9 +80,16 @@ export function buildGround(scene, noise) {
       gN = mix( texture2D( tGN, p / 1.9 ).xy, texture2D( tPN, p / 2.4 ).xy, pave ) * 2.0 - 1.0; gK = mix( 1.1, 1.0, pave ) * ( 1.0 - far ); gR = mix( 0.97, 0.8 + 0.12 * n2.r, pave ); diffuseColor.rgb = c;`], ['roughnessmap_fragment', '@\nroughnessFactor = gR;'], ['normal_fragment_maps', 'if ( gO < 0.5 ) ' + flatN]],
   });
   const plane = (m, y, W, D, cx, cz) => { /* drawn after the buildings, so hidden ground costs nothing */ const g = new THREE.PlaneGeometry(W, D); g.rotateX(-Math.PI / 2); g.translate(cx, y, cz); const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.renderOrder = 2; scene.add(o); return o };
-  const cx = x0 + w / 2, cz = z0 + d / 2; plane(roadM, 0, w, d, cx, cz); plane(landM, .15, w, d, cx, cz);
+  const cx = x0 + w / 2, cz = z0 + d / 2;
+  /* one net of small squares, so the ground can bend; each part only keeps the squares it needs */
+  const net = (m, y, need) => { const o = plane(m, y, w, d, cx, cz), g = new THREE.PlaneGeometry(w, d, HX - 1, HZ - 1), ix = []; g.rotateX(-Math.PI / 2); g.translate(cx, y, cz); for (let j = 0; j < HZ - 1; j++) for (let i = 0; i < HX - 1; i++) if (need(S.road(x0 + (i + .5) * HC, z0 + (j + .5) * HC))) { const a = j * HX + i, b = a + 1, c = a + HX, e = c + 1; ix.push(a, c, b, c, e, b) } g.setIndex(ix); o.geometry.dispose(); o.geometry = g };
+  net(roadM, 0, r => r < 2); net(landM, .15, r => r > -2);
   /* land beyond the campus, rising to low hills */
-  { const g = new THREE.PlaneGeometry(2600, 2600, 100, 100); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { let x = p.getX(i) + cx, z = p.getZ(i) + cz; const o = Math.max(Math.abs(x - cx) - w / 2, Math.abs(z - cz) - d / 2), t = Math.max(o, 0), far = ss(180, 1200, t); p.setXYZ(i, x, o < 40 ? -.35 + .5 * ss(-5, 25, o) : .15 + far * (26 + 34 * Math.sin(x * .0041 + 1) * Math.cos(z * .0037) + 16 * Math.sin(x * .011 + z * .009)), z) } g.computeVertexNormals(); const o = new THREE.Mesh(g, landM); o.receiveShadow = true; scene.add(o); }
+  { /* its net has a hole exactly where the campus is, and fine squares along that edge */
+    const lines = (c, half) => { const o = []; for (let v = -1300; v < -half - 1; v += 26) o.push(c + v); const n = Math.round(half * 2 / 4); for (let k = 0; k <= n; k++) o.push(c - half + half * 2 * k / n); for (let v = half + 26; v <= 1326; v += 26) o.push(c + v); return o }, X = lines(cx, w / 2 - .25), Z = lines(cz, d / 2 - .25), p = [], ix = [];
+    for (const z of Z) for (const x of X) { const t = Math.max(Math.abs(x - cx) - w / 2, Math.abs(z - cz) - d / 2, 0), far = ss(180, 1200, t); p.push(x, .13 + far * (26 + 34 * Math.sin(x * .0041 + 1) * Math.cos(z * .0037) + 16 * Math.sin(x * .011 + z * .009)), z) }
+    for (let b = 0; b < Z.length - 1; b++) for (let a = 0; a < X.length - 1; a++) { if (Math.abs((X[a] + X[a + 1]) / 2 - cx) < w / 2 - .3 && Math.abs((Z[b] + Z[b + 1]) / 2 - cz) < d / 2 - .3) continue; const k = b * X.length + a, q = k + X.length; ix.push(k, q, k + 1, q, q + 1, k + 1) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const o = new THREE.Mesh(g, landM); o.receiveShadow = true; scene.add(o); }
   for (const s of [-1, 1]) { const m = new THREE.MeshStandardMaterial({ color: 0x55524f, roughness: .95 }); plane(m, .19, 600, 14, s < 0 ? x0 - 300 : x0 + w + 300, 214.5) }
 
   /* ---- kerbs follow the road outline ---- */
@@ -108,7 +116,7 @@ export function buildGround(scene, noise) {
   kerb.receiveShadow = true; scene.add(kerb);
 
   /* ---- centre dashes ---- */
-  { const p = [], ix = []; for (const r of L.ROADS) { if (!r.dash) continue; let acc = 0; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l / .75), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; for (let k = 0; k < m; k++) { const s = l * k / m, e = l * (k + 1) / m; if ((acc + s) % 6 < 2.6 || Math.hypot(a[0], a[1]) < 72) { const o = p.length / 3; for (const [t, q] of [[s, -.07], [s, .07], [e + .01, .07], [e + .01, -.07]]) p.push(a[0] + ux * t - uz * q, .012, a[1] + uz * t + ux * q); ix.push(o, o + 1, o + 2, o, o + 2, o + 3) } } acc += l } }
+  { const p = [], ix = []; for (const r of L.ROADS) { if (!r.dash) continue; let acc = 0; for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], b = r.p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.ceil(l / .75), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; for (let k = 0; k < m; k++) { const s = l * k / m, e = l * (k + 1) / m; if ((acc + s) % 6 < 2.6 || Math.hypot(a[0], a[1]) < 72) { const o = p.length / 3; for (const [t, q] of [[s, -.07], [s, .07], [e + .01, .07], [e + .01, -.07]]) p.push(a[0] + ux * t - uz * q, .02, a[1] + uz * t + ux * q); ix.push(o, o + 1, o + 2, o, o + 2, o + 3) } } acc += l } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xc9c7c2, roughness: .75, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; scene.add(m) }
   roadA = creamA = cobA = fieldA = bldA = edgeC = wildC = A = null; next.clear(); pt.clear(); /* only the small copies stay */
   return S;
