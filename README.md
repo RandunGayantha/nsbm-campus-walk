@@ -13,7 +13,7 @@ Phone: left thumb walks (push far to run), right thumb looks round, two fingers 
 - `src/details.js` holds the close-up things from the ground photos: entrances, steps, stone walls, pond terrace, theatre, gate water wall, globe, shop.
 - `src/terrain.js` holds the shape of the land (the campus stands on a hill; heights from public SRTM data and photos). Everything is laid out flat and `hill(x, z)` lifts it. Change road heights in the list `P` and building levels in `LV`.
 - `src/extras.js` holds the places from the December 30 photos: C1 steps, the staircase with the Barista cafe, radio mast, unfinished tower, memorial stone, signs.
-- `src/talk.js` holds what students say and do when they notice the player (T = say hi, N = voices on/off). Add your own lines to the lists at the top. The voices are the browser's own.
+- `src/talk.js` holds what students say and do when they notice the player (T = say hi, N = voices on/off). Add your own lines to the lists at the top. Recordings are in `voices/clips`; after a change run `node tools/list-voices.js` (it writes the line lists and `src/voices.js`), then `node tools/build.js`. A line without a recording is shown as text only.
 - `greens.js` holds plant pictures made from scanned leaves (`node tools/build-leaves.js <folder with ambientCG LeafSets>`).
 - `src/land.js` holds the continents for the steel globe (Natural Earth, public domain).
 - `src/life.js` holds the benches, bins, drain covers, fallen leaves and birds.

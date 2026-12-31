@@ -65,7 +65,7 @@ async function start() {
   if (LITE) { const extra = looks.filter(o => o.at); looks.splice(9, looks.length, ...(LITE > 1 ? extra.slice(-4) : [...looks.slice(9, 11), ...extra.slice(4)])) } /* fewer students on phones */
   const parts = [[4, n * .3 | 0], [n * .3 | 0, n * .62 | 0], [n * .62 | 0, n - 4]];
   looks.forEach((o, i) => { const h = person(scene, { ...o, s: rr(.97, 1.04), move: ['walk', 'walk2', 'walk3'][i % 3], idle: o.sit ? 'sit' : i % 2 ? 'talk' : 'idle' }); if (o.walk) { const [k, at, off] = o.walk; npcs.push({ h, path: side(...parts[k], off), s: at, dir: k ? 1 : -1, v: 1.22 }); return } if (o.at) { npcs.push({ h, x: o.at[0], z: o.at[1], a: o.at[2], a0: o.at[2], sit: o.sit }); hits.push([o.at[0], o.at[1], .3]); return } if (i < walks.length) npcs.push({ h, path: walks[i], s: rnd() * .8, dir: i % 2 ? 1 : -1, v: rr(1.1, 1.38) }); else { const [x, z, a] = [[...pol(15.2, 135), -.97], [...pol(15.2, 141), 2.17], [st[0] - 3, st[1] - 2, 1.2]][i - walks.length] || [5, 24, 0]; npcs.push({ h, x, z, a }); hits.push([x, z, .3]) } });
-  npcs.forEach((o, i) => { o.sex = looks[i].who[0] === 'f' ? 'f' : 'm'; o.seed = i; o.a0 = o.a }); const talk = makeTalk(cam, height, hill), me = { hero: true, h: hero };
+  npcs.forEach((o, i) => { o.sex = looks[i].who[0] === 'f' ? 'f' : 'm'; o.seed = i; o.a0 = o.a }); const talk = makeTalk(cam, height, hill, () => AC), me = { hero: true, h: hero };
   for (const o of npcs) if (o.path) { o.len = [0]; for (let i = 1; i < o.path.length; i++) o.len.push(o.len[i - 1] + Math.hypot(o.path[i][0] - o.path[i - 1][0], o.path[i][1] - o.path[i - 1][1])); o.T = o.len[o.len.length - 1]; o.s *= o.T }
 
   /* ---------- one-time pictures: the stored shadow, then reflections for the pond and windows ---------- */

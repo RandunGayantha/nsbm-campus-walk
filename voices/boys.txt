@@ -1,0 +1,62 @@
+b01  Machan! Kohomada?
+b02  Bro! Looking sharp today.
+b03  Hey man, what is up?
+b04  Nice beard, bro.
+b05  Bro, teach me that hairstyle.
+b06  Are we playing cricket after the lecture?
+b07  Did you finish the project? The deadline is tonight!
+b08  Machan, lend me your notes.
+b09  Coming to the canteen?
+b10  Bro, all the girls are looking at you.
+b11  Yo! Long time no see.
+b12  The Wi-Fi is down again...
+b13  Good luck with the exam!
+b14  Boss!
+b15  Is the lecture cancelled today?
+b16  Hey, are you joining the hackathon?
+b17  One plain tea, bro?
+b18  Hello, hello!
+b19  All good, bro!
+b20  Same old, machan.
+b21  Let us get lunch later.
+b22  Nice! See you, man.
+b23  Respect, bro.
+b24  That guy is cool.
+b25  Who is he? A celebrity?
+b26  I want that haircut.
+b27  He is from our batch, no?
+b28  You again, bro?
+b29  Are you lost, machan?
+b30  Still walking? Sit down for a bit.
+b31  Round two!
+b32  Bro, where is the fire?
+b33  Run, machan, run!
+b34  The bus is not leaving yet!
+b35  Slow down, bro!
+b36  Exam starts in one minute!
+b37  Easy, bro!
+b38  Sorry, machan.
+b39  Watch it, man!
+b40  Whoa, sorry!
+b41  Bro, you okay?
+b42  Need something, machan?
+b43  Why are you staring, man?
+b44  The fountain looks nice today, no?
+b45  Best place for photos!
+b46  Shh... it is the library.
+b47  Going to study? Respect.
+b48  The rice and curry is good today.
+b49  Hungry? The queue is long.
+b50  Are you here for the match?
+b51  Come, we need one more player!
+b52  Everybody takes a photo here.
+b53  Welcome to NSBM!
+b54  My code has one error. No, wait, ninety-nine.
+b55  Can you fix my laptop?
+b56  There is a show here tonight!
+b57  Come and sing with us!
+b58  මචං! කොහොමද?
+b59  අඩෝ! කොහෙද යන්නේ?
+b60  එළ මචං, මාර ලුක් එකක්!
+b61  තේ එකක් බොමුද?
+b62  එළ එළ!

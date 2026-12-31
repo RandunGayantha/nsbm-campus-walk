@@ -9,3 +9,5 @@ tools/mh2/
 tools/mocap/
 # where the private face photo lies on this computer
 tools/face-photo.txt
+# long original voice takes; the cut clips are in voices/clips
+voices/*.mp3

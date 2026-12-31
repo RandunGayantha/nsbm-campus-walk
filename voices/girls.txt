@@ -1,0 +1,76 @@
+g01  Hi... handsome!
+g02  Oh my god, he looked at me!
+g03  Hey! Nice shirt.
+g04  Black really suits you!
+g05  Wow, that beard!
+g06  Hi there!
+g07  Hello, hero!
+g08  Are you new here? I would remember you.
+g09  Hehe... hi.
+g10  Can I get a selfie with you?
+g11  You smell nice. What perfume is that?
+g12  Do you have a girlfriend? Asking for a friend.
+g13  Your hair is so cool!
+g14  Come and sit with us!
+g15  Which faculty are you in?
+g16  Did you do the assignment? Please say yes.
+g17  He is so cute!
+g18  Good morning, Mr. Handsome.
+g19  Are you a model or something?
+g20  Smile! It looks good on you.
+g21  Wait... are you famous?
+g22  You walk like a film star.
+g23  Buy me a coffee at Barista?
+g24  I saw you in the library yesterday!
+g25  Oh! Hi! I was not looking at you.
+g26  Save me a seat in the lecture, okay?
+g27  He talked to me!
+g28  Aww, you are so sweet.
+g29  I am good! And you?
+g30  Hi hi hi!
+g31  See you around, handsome.
+g32  Your voice is nice too!
+g33  Okay, now I am blushing.
+g34  Did you see him?
+g35  Stop it, he can hear you!
+g36  Go and talk to him!
+g37  He is totally your type.
+g38  Shh! He is looking.
+g39  I saw him first!
+g40  You again? I am not complaining.
+g41  Hi again!
+g42  Are you following me?
+g43  Back so soon? Missed me?
+g44  Third time today. This is destiny.
+g45  Hey, slow down!
+g46  Late for the lecture again?
+g47  Run, handsome, run!
+g48  Careful, you will fall!
+g49  Wow, he is fast.
+g50  Oops! Sorry... or not.
+g51  Oh! Hi. You are very close.
+g52  Hey, watch out!
+g53  Excuse me, handsome.
+g54  Umm... do I have something on my face?
+g55  Say something! You are making me shy.
+g56  Okay, okay, you can have my number. Just joking!
+g57  The fountain looks nice today, no?
+g58  Best place for photos!
+g59  Shh... it is the library.
+g60  Going to study? Respect.
+g61  The rice and curry is good today.
+g62  Hungry? The queue is long.
+g63  Are you here for the match?
+g64  Come, we need one more player!
+g65  Everybody takes a photo here.
+g66  Welcome to NSBM!
+g67  My code has one error. No, wait, ninety-nine.
+g68  Can you fix my laptop?
+g69  There is a show here tonight!
+g70  Come and sing with us!
+g71  හායි හැන්ඩ්සම්!
+g72  අනේ, හරිම ලස්සනයි!
+g73  හායි! කොහොමද?
+g74  ෂර්ට් එක නම් මරු!
+g75  කොහෙද යන්නේ?
+g76  හරි හරි, පස්සෙ හම්බවෙමු!
