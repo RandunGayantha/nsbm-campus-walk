@@ -27,7 +27,7 @@ export function makeTalk(cam, height, hill, audio) {
   function say(o, s, act, d = 2) { for (const b of B) if (b.o === o) b.t = 0; let b = B.find(x => x.t <= 0); if (!b) { if (B.length > 3) b = B[0]; else { const e = document.createElement('div'); box.appendChild(e); b = { e }; B.push(b) } } b.o = o; b.t = b.T = Math.max(2.0 + s.length * .055, secs(o, s) + .9); b.e.textContent = s; b.e.className = o.hero ? 'me on' : 'on'; if (act && act !== 'n') { o.h.act = { w: 'wave', s: 'shy', t: 'talk' }[act]; o.h.at = act === 't' ? b.t : act === 'w' ? 2.6 : 2.9 } if (!o.hero) speak(s, o, d) }
   const ang = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
   return {
-    mute() { sound = !sound; if (!sound) hush(); return sound },
+    voice(on) { sound = !!on; if (!sound) hush() },
     /** the player says hi; the nearest student answers */
     hello(hero, npcs, P) { let n = null, bd = 7; for (const o of npcs) { const d = Math.hypot(o.x - P.p.x, o.z - P.p.z); if (o.h.g.visible && d < bd) { bd = d; n = o } } say(hero, fresh(HERO)[0], 'w'); if (n) { n.busy = 5; n.cool = 14; q.push({ o: n, w: 1.5, l: fresh(REPLY[n.sex]) }); P.ry = Math.atan2(n.x - P.p.x, n.z - P.p.z) } },
     update(dt, npcs, P, speed, place, hero) { T += dt; quiet -= dt; let close = null, cd = 9;

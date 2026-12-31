@@ -10,11 +10,11 @@ function paint(draw) { // -> coverage 0..1
   const a = q.getImageData(0, 0, NX, NZ).data; c.width = c.height = 1; const o = new Float32Array(N); for (let i = 0; i < N; i++) o[i] = a[i * 4 + 3] / 255; return o;
 }
 function edt(f) { // squared distance to the nearest zero cell
-  const m = Math.max(NX, NZ), v = new Int32Array(m), z = new Float32Array(m + 1), g = new Float32Array(m);
-  const run = (n, get, set) => { for (let i = 0; i < n; i++) g[i] = get(i); let k = 0; v[0] = 0; z[0] = -INF * INF; z[1] = INF * INF;
-    for (let q = 1; q < n; q++) { let s; do { const r = v[k]; s = (g[q] + q * q - g[r] - r * r) / (2 * q - 2 * r) } while (s <= z[k] && --k > -1); k++; v[k] = q; z[k] = s; z[k + 1] = INF * INF }
-    k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; set(q, (q - v[k]) ** 2 + g[v[k]]) } };
-  for (let x = 0; x < NX; x++) run(NZ, i => f[i * NX + x], (i, t) => f[i * NX + x] = t); for (let y = 0; y < NZ; y++) run(NX, i => f[y * NX + i], (i, t) => f[y * NX + i] = t); return f;
+  const m = Math.max(NX, NZ), v = new Int32Array(m), z = new Float64Array(m + 1), g = new Float64Array(m), B = INF * INF;
+  const pass = (n, lines, step, next) => { for (let l = 0; l < lines; l++) { const o = l * next; let any = false; for (let i = 0; i < n; i++) if ((g[i] = f[o + i * step]) < INF) any = true; if (!any) continue; let k = 0; v[0] = 0; z[0] = -B; z[1] = B;
+    for (let q = 1; q < n; q++) { const gq = g[q] + q * q; let r = v[k], s = (gq - g[r] - r * r) / (2 * q - 2 * r); while (s <= z[k] && k > 0) { k--; r = v[k]; s = (gq - g[r] - r * r) / (2 * q - 2 * r) } k++; v[k] = q; z[k] = s; z[k + 1] = B }
+    k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const d = q - v[k]; f[o + q * step] = d * d + g[v[k]] } } };
+  pass(NZ, NX, NX, 1); pass(NX, NZ, 1, NX); return f;
 }
 function blur(a) { const b = new Float32Array(N); for (let k = 0; k < 2; k++) { for (let i = 1; i < N - 1; i++) b[i] = (a[i - 1] + 2 * a[i] + a[i + 1]) / 4; for (let i = NX; i < N - NX; i++) a[i] = (b[i - NX] + 2 * b[i] + b[i + NX]) / 4 } return a }
 function sdf(cov) { // metres, negative inside

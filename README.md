@@ -16,6 +16,7 @@ Phone: left thumb walks (push far to run), right thumb looks round, two fingers 
 - `src/talk.js` holds what students say and do when they notice the player (T = say hi, N = voices on/off). Add your own lines to the lists at the top. Recordings are in `voices/clips`; after a change run `node tools/list-voices.js` (it writes the line lists and `src/voices.js`), then `node tools/build.js`. A line without a recording is shown as text only.
 - `greens.js` holds plant pictures made from scanned leaves (`node tools/build-leaves.js <folder with ambientCG LeafSets>`).
 - `src/land.js` holds the continents for the steel globe (Natural Earth, public domain).
+- The loading screen and menu are in `index.html`; what the buttons do is in the menu part of `src/main.js`. `loading.jpg` is a picture taken in the game.
 - `src/life.js` holds the benches, bins, drain covers, fallen leaves and birds.
 - `src/post.js` holds the finishing passes: contact shade, glow, sharpening, film look. Key G switches between best and fast graphics.
 - `tools/face.js` shapes the player's head from private photos (`me/`, and the file named in `tools/face-photo.txt`; neither is in this repository). To rebuild the player: `cd tools`, then `node build-people.js . ../people.js` (needs ffmpeg).

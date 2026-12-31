@@ -1,52 +1,76 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#1a2a33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>NSBM Campus Walk</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#1a2a33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="preload" as="image" href="loading.jpg"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><title>NSBM Campus Walk</title>
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#1a2a33;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,6vw,84px);background:linear-gradient(to top,rgba(10,24,30,.86),rgba(10,24,30,.18) 55%,rgba(10,24,30,.05));transition:opacity .7s}
-#title.off{opacity:0;pointer-events:none}#title h1{font-size:clamp(38px,7.4vw,96px);font-weight:700;line-height:.98;letter-spacing:-.03em;max-width:12ch}
-#title p{margin:18px 0 26px;font-size:clamp(15px,1.5vw,19px);line-height:1.5;max-width:52ch;color:#dbe6ea}
-#go{align-self:flex-start;border:0;border-radius:8px;background:#7cc242;color:#10240a;font:600 19px "Segoe UI",Arial;padding:15px 34px;cursor:pointer}#go:hover{background:#93d65a}#go:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#load{font-size:17px;color:#dbe6ea;min-height:52px}
-.keys{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:14px;color:#c4d3d9}.keys b{color:#fff;font-weight:600}
+#loading{position:fixed;inset:0;z-index:5;overflow:hidden;background:#1a2a33;transition:opacity .8s}#loading.off{opacity:0;pointer-events:none}
+#loading .pic{position:absolute;inset:-3%;background:url(loading.jpg) 50% 45%/cover;animation:drift 40s ease-in-out infinite alternate}@keyframes drift{to{transform:scale(1.09) translate(-1.2%,.8%)}}
+#loading .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(22px,5vw,72px);padding-bottom:calc(clamp(22px,5vw,60px) + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(10,24,30,.92),rgba(10,24,30,.35) 48%,rgba(10,24,30,.08))}
+#loading h1,#title h1{font-size:clamp(36px,6.2vw,84px);font-weight:700;line-height:.98;letter-spacing:-.03em;max-width:12ch}
+.row{display:flex;justify-content:space-between;gap:16px;margin-top:26px;font-size:16px;color:#dbe6ea}#pct{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+#prog{height:6px;margin:10px 0 18px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#prog i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;background:#7cc242;transition:transform .5s}
+#tip{min-height:2.9em;max-width:64ch;font-size:15px;line-height:1.45;color:#b9cad1}
+#title{position:fixed;inset:0;z-index:4;display:flex;align-items:flex-end;gap:clamp(20px,5vw,80px);padding:clamp(22px,5vw,72px);padding-left:max(clamp(22px,5vw,72px),env(safe-area-inset-left));background:linear-gradient(to right,rgba(10,24,30,.84),rgba(10,24,30,.42) 45%,rgba(10,24,30,.1));transition:opacity .5s}
+#title.off{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s,visibility 0s .5s}
+#menu{display:flex;flex-direction:column;align-items:flex-start;flex:none}#menu nav{display:flex;flex-direction:column;gap:10px;margin-top:28px;width:270px}
+button{font-family:inherit}#menu nav button,.pane button{border:0;border-radius:8px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:600;padding:13px 20px;text-align:left;cursor:pointer}#menu nav button:hover,.pane button:hover{background:rgba(255,255,255,.26)}#menu nav button[aria-expanded=true]{background:#fff;color:#17242c}
+#menu #go{background:#7cc242;color:#10240a;font-size:20px;padding:16px 20px}#menu #go:hover{background:#93d65a}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#menu small{margin-top:20px;font-size:12px;color:#b4c4cb}
+.pane{display:none;flex:0 1 460px;max-height:100%;overflow:auto;padding:24px 26px;border-radius:12px;background:rgba(12,27,34,.86)}.pane.on{display:block}.pane h2{font-size:24px;margin-bottom:16px;letter-spacing:-.01em}.pane .back{display:none}
+.pane dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;font-size:15px;line-height:1.35;color:#cfdce1}.pane dt{color:#fff;font-weight:600;white-space:nowrap}
+.set{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 0;font-size:16px;border-bottom:1px solid rgba(255,255,255,.12)}.pane .set button{min-width:104px;text-align:center;font-size:15px;padding:10px 14px}.set input{width:150px;accent-color:#7cc242}
+#plist{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:7px 18px;font-size:14.5px;color:#a9bcc4;margin-bottom:18px}#plist li::before{content:'';display:inline-block;width:9px;height:9px;margin-right:9px;border:2px solid #7f959e;border-radius:50%}#plist .ok{color:#fff}#plist .ok::before{background:#7cc242;border-color:#7cc242}
+#bMenu{left:calc(16px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));border:2px solid rgba(255,255,255,.55);border-radius:24px;background:rgba(10,24,30,.42);color:#fff;font-size:14px;font-weight:600;padding:10px 18px}.play #bMenu{pointer-events:auto}
+.pane .t-only,.touch .pane .k-only{display:none}.touch .pane .t-only{display:grid}
 .hud{position:fixed;opacity:0;transition:opacity .5s;pointer-events:none}.play .hud{opacity:1}.clean .hud{opacity:0!important}
 #mini{right:22px;top:22px;width:190px;height:190px;border-radius:50%;border:3px solid rgba(255,255,255,.9);background:#6f9150}
 #tour{right:22px;top:224px;width:190px;font-size:14px;text-align:center;text-shadow:0 1px 4px rgba(0,0,0,.75)}#tour b{display:block;font-size:17px;margin-bottom:5px}#bar{height:5px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden;margin:7px 0}#bar i{display:block;height:100%;width:0;background:#7cc242;transition:width .6s}
 #toast{position:fixed;left:50%;bottom:11%;transform:translate(-50%,16px);opacity:0;transition:.5s;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7);pointer-events:none;width:90%}#toast.on{opacity:1;transform:translate(-50%,0)}#toast b{display:block;font-size:clamp(24px,3.3vw,42px);letter-spacing:-.02em}#toast span{font-size:16px}
 #map{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,24,30,.72);pointer-events:none}#map.on{display:flex}#map canvas{border-radius:10px}
-#err{position:fixed;left:16px;right:16px;bottom:16px;display:none;background:#7a1f1f;padding:14px 16px;border-radius:8px;font:13px/1.45 Consolas,monospace;white-space:pre-wrap;max-height:45vh;overflow:auto;-webkit-user-select:text;user-select:text;z-index:9}
-@media(max-width:700px){#mini{width:120px;height:120px;right:12px;top:12px}#tour{top:140px;right:12px;width:120px;font-size:12px}.keys{display:none}}
+#err{z-index:9;position:fixed;left:16px;right:16px;bottom:16px;display:none;background:#7a1f1f;padding:14px 16px;border-radius:8px;font:13px/1.45 Consolas,monospace;white-space:pre-wrap;max-height:45vh;overflow:auto;-webkit-user-select:text;user-select:text;z-index:9}
+@media(max-width:700px){#mini{width:120px;height:120px;right:12px;top:12px}#tour{top:140px;right:12px;width:120px;font-size:12px}}
 #says{position:fixed;inset:0;overflow:hidden;pointer-events:none}#says div{position:absolute;left:0;top:0;max-width:270px;width:max-content;padding:9px 14px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.95);color:#17242c;font-size:16px;line-height:1.35;opacity:0;transform-origin:50% 100%;box-shadow:0 3px 14px rgba(0,0,0,.28)}#says .me{background:#7cc242;color:#10240a}.clean #says{display:none}
-#stick,#pad{display:none}.touch .keys{display:none}.tips{display:none}.touch .tips{display:block;margin-top:16px;font-size:14px;line-height:1.5;color:#c4d3d9}
+#stick,#pad{display:none}
 .touch #stick{display:block;position:fixed;left:calc(84px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:rgba(10,24,30,.22);border:2px solid rgba(255,255,255,.5)}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.75)}
 .touch #pad{display:grid;grid-template-columns:repeat(3,58px);gap:10px;right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
 #pad button{height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,24,30,.42);color:#fff;font:600 14px "Segoe UI",system-ui,Arial;touch-action:none}.play #pad button{pointer-events:auto}#pad button.on{background:#7cc242;color:#10240a;border-color:#fff}#pad #bHi{font-size:12px;line-height:1.1}
-.touch #map.on{pointer-events:auto}
+.touch #map.on{pointer-events:auto}.touch #toast{bottom:auto;top:24%}
 .touch #mini{top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}.touch #tour{right:calc(12px + env(safe-area-inset-right))}
-@media(max-height:500px){#title{padding:20px max(24px,env(safe-area-inset-left))}#title h1{font-size:40px;max-width:none}#title p{margin:8px 0 14px;font-size:14px}#mini{width:92px;height:92px}#tour{top:108px;width:92px;font-size:11px}#tour b{font-size:13px;margin:0}#bar{margin:4px 0}.touch .tips{margin-top:10px;font-size:12px}}
+@media(max-height:500px){#title{padding:16px max(24px,env(safe-area-inset-left));align-items:center}#loading h1,#title h1{font-size:34px;max-width:none}#menu nav{margin-top:14px;gap:7px;width:230px}#menu nav button{padding:9px 16px;font-size:15px}#menu #go{padding:11px 16px;font-size:17px}#menu small{margin-top:10px;font-size:11px}.row{margin-top:14px}#prog{margin:8px 0 10px}#tip{font-size:13px}.pane{padding:16px 20px}.pane h2{font-size:19px;margin-bottom:10px}.set{padding:7px 0;font-size:14px}.pane dl{font-size:13px;gap:6px 14px}#plist{font-size:13px;gap:4px 14px}#mini{width:92px;height:92px}#tour{top:108px;width:92px;font-size:11px}#tour b{font-size:13px;margin:0}#bar{margin:4px 0}}
+/* narrow screens: an opened page covers the menu */
+@media(max-width:760px){#title.sub #menu{display:none}#title{background:linear-gradient(to top,rgba(10,24,30,.9),rgba(10,24,30,.3))}.pane{flex:1 1 auto}.pane .back{display:block;margin-top:18px}#menu nav{width:min(300px,80vw)}}
 </style></head><body>
 <canvas id="c"></canvas>
 <canvas id="mini" class="hud" width="380" height="380"></canvas>
 <div id="tour" class="hud"><b id="count"></b><div id="bar"><i></i></div><span id="next"></span></div>
 <div id="toast"><b></b><span></span></div><div id="map"><canvas></canvas></div>
-<div id="title"><h1>NSBM Campus Walk</h1><p>Walk around the green university: from the main gate, past the globe and the auditorium, to the pond, the faculties and the grounds.</p>
-<div id="load">Loading…</div><button id="go" style="display:none">Start walking</button>
-<div class="keys"><span><b>W A S D</b> walk</span><span><b>Shift</b> run</span><span><b>Mouse</b> look</span><span><b>Wheel</b> zoom</span><span><b>V</b> first person</span><span><b>M</b> map</span><span><b>Space</b> jump</span><span><b>H</b> hide display</span><span><b>T</b> say hi</span><span><b>N</b> voices on / off</span><span><b>G</b> best / fast graphics</span></div>
-<div class="tips">Left thumb walks, right thumb looks round. Push the stick far to run. Two fingers on the right side zoom. The picture is widest with the phone turned sideways.</div>
-<div style="margin-top:14px;font-size:12px;color:#9fb2ba">Student project. Not an official NSBM website.</div></div>
+<button id="bMenu" class="hud">Menu</button>
+<div id="title" class="off"><div id="menu"><h1>NSBM Campus Walk</h1><nav><button id="go" style="display:none">Start walking</button><button data-pane="how">How to play</button><button data-pane="opts">Settings</button><button data-pane="places">Places</button></nav><small>Student project. Not an official NSBM website.</small></div>
+<section class="pane" id="how"><h2>How to play</h2>
+<dl class="k-only"><dt>W A S D</dt><dd>Walk</dd><dt>Shift</dt><dd>Run</dd><dt>Mouse</dt><dd>Look around</dd><dt>Wheel</dt><dd>Zoom</dd><dt>Space</dt><dd>Jump</dd><dt>T</dt><dd>Say hi to the nearest student</dd><dt>V</dt><dd>Change the view</dd><dt>M</dt><dd>Map</dd><dt>H</dt><dd>Hide the display</dd><dt>Esc</dt><dd>Menu</dd></dl>
+<dl class="t-only"><dt>Left thumb</dt><dd>Walk. Push the stick far to run.</dd><dt>Right thumb</dt><dd>Look around</dd><dt>Two fingers</dt><dd>Zoom, on the right side</dd><dt>Say hi</dt><dd>Greet the nearest student</dd><dt>View</dt><dd>See through your own eyes</dd><dt>HD</dt><dd>Better graphics for strong phones</dd></dl><button class="back">Back</button></section>
+<section class="pane" id="opts"><h2>Settings</h2>
+<div class="set"><span>Graphics</span><button id="oGfx"></button></div><div class="set"><span>Student voices</span><button id="oVoice"></button></div><div class="set"><span>Steps and nature</span><button id="oSound"></button></div><label class="set"><span>Look speed</span><input id="oLook" type="range" min="0.4" max="2" step="0.1"></label><button class="back">Back</button></section>
+<section class="pane" id="places"><h2>Places found: <span id="pn"></span></h2><ul id="plist"></ul><button id="oReset">Forget all places</button><button class="back">Back</button></section></div>
+<div id="loading"><div class="pic"></div><div class="in"><h1>NSBM Campus Walk</h1><div class="row"><span id="load">Loading…</span><span id="pct">0%</span></div><div id="prog" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div><div id="tip"></div></div></div>
 <div id="stick" class="hud"><i></i></div><div id="pad" class="hud"><button id="bHi">Say hi</button><button id="bHD">HD</button><button id="bView">View</button><button id="bMap">Map</button><button id="bRun">Run</button><button id="bJump">Jump</button></div>
 <div id="err"></div>
-<script>window.fail=function(e){var d=document.getElementById('err');d.style.display='block';if(d.textContent.length<4000)d.textContent+=(d.textContent?'\n':'Something went wrong. Please send this text back:\n')+(e&&(e.stack||e.message)||e)};
+<script>
+/* loading screen: one bar for the download and for building the campus */
+(function(){var $=function(i){return document.getElementById(i)},max=0;window.prog=function(p,t){max=Math.max(max,p);$('prog').firstChild.style.transform='scaleX('+max/100+')';$('prog').setAttribute('aria-valuenow',Math.round(max));$('pct').textContent=Math.round(max)+'%';if(t)$('load').textContent=t};
+var T=['Students notice you. Walk up to them and see what they say.','Press T to say hi.|Tap “Say hi” to greet the nearest student.','There are 16 places to find. The yellow dot on the map shows the next one.','The campus stands on a hill. The hostels are about 12 metres lower than the gate.','Press M to see the whole campus.|Tap “Map” to see the whole campus.','Try running past somebody.','The Barista cafe is above the big staircase on the west road.'],k=Math.floor(Math.random()*T.length),
+next=function(){var a=T[k++%T.length].split('|');$('tip').textContent=a[document.body.classList.contains('touch')&&a[1]?1:0]};setTimeout(next,0);var iv=setInterval(next,5500);window.loaded=function(){clearInterval(iv);$('loading').classList.add('off')}})();
+window.fail=function(e){var d=document.getElementById('err');d.style.display='block';if(d.textContent.length<4000)d.textContent+=(d.textContent?'\n':'Something went wrong. Please send this text back:\n')+(e&&(e.stack||e.message)||e)};
 addEventListener('error',function(e){fail(e.error||e.message)});addEventListener('unhandledrejection',function(e){fail(e.reason)});
 (function(){var o=console.error;console.error=function(){o.apply(console,arguments);var s=[].slice.call(arguments).join(' ');if(/THREE|shader|WebGL/i.test(s))fail(s)}})();</script>
 <script>
 /* phones and tablets get smaller files and lighter graphics. Add ?full or ?lite to the address to choose by hand. */
-(function(){var VERSION='mybaqzzx',q=location.search,coarse=matchMedia('(pointer: coarse)').matches,lite=/[?&]lite/.test(q)||(coarse&&!/[?&]full/.test(q)),n=0;
+(function(){var VERSION='myblix4p',q=location.search,coarse=matchMedia('(pointer: coarse)').matches,lite=/[?&]lite/.test(q)||(coarse&&!/[?&]full/.test(q)),n=0;
 if(lite)try{n=+sessionStorage.nsbmBoot||0;sessionStorage.nsbmBoot=n+1}catch(e){}
 /* started twice without ever running well: the phone ran out of memory, so use the lightest settings */
 window.LITE=lite?(n>=2||navigator.deviceMemory<=2?2:1):0;if(lite)document.body.classList.add('touch');
-var F=(lite?['mobile/1.js','mobile/2.js','mobile/3.js']:['assets.js','surfaces.js','greens.js','wardrobe.js','people.js']).concat('game.js'),k=0,L=document.getElementById('load');
-F.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=f+'?v='+VERSION;s.onload=function(){k++;if(k<F.length)L.textContent='Downloading… '+Math.round(k/F.length*100)+'%'};s.onerror=function(){fail('Could not download '+f+'. Check the internet connection and open the page again.')};document.body.appendChild(s)})})();
+var F=(lite?['mobile/1.js','mobile/2.js','mobile/3.js']:['assets.js','surfaces.js','greens.js','wardrobe.js','people.js']).concat('game.js'),k=0;prog(2,'Downloading the campus…');
+F.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=f+'?v='+VERSION;s.onload=function(){k++;prog(k/F.length*40,'Downloading the campus…')};s.onerror=function(){fail('Could not download '+f+'. Check the internet connection and open the page again.')};document.body.appendChild(s)})})();
 </script>
 </body></html>
