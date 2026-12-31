@@ -7,3 +7,5 @@ tools/mhpack/
 tools/mh/
 tools/mh2/
 tools/mocap/
+# where the private face photo lies on this computer
+tools/face-photo.txt

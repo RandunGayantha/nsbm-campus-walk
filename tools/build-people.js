@@ -144,7 +144,7 @@ function make(cfg){
 const sh=(sex,o)=>{const r={};for(const a in o){const k=[['caucasian',.6],['african',.4]].filter(([e])=>target(`${e}-${sex}-${a}`)),t=k.reduce((s,x)=>s+x[1],0);for(const[e,w]of k)r[`${e}-${sex}-${a}`]=w/t*o[a]};for(const a in o)r[`universal-${sex}-${a}-averagemuscle-averageweight`]=o[a];return r};
 const W=(suit,shoe,hair,o)=>({suit,shoe,hair,brow:'eyebrow001',lash:'eyelashes01',...o});
 const CH=[
- {name:'hero',height:1.76,smile:0,face:1,stout:1,shape:sh('male',{young:1}),skin:0xb28061,wear:{suit:'male_casualsuit03',tex:'mine',shoe:process.env.SHOE||'shoes05',sleeve:2.4,drop:.55,top:0x1b1c1f,low:0x17181d},hair:{color:0x0f0d0d,style:'mine',len:.007},look:{}},
+ {name:'hero',height:1.76,smile:0,face:1,stout:1,shape:sh('male',{young:1}),skin:0xbd8f74,wear:{suit:'male_casualsuit03',tex:'mine',shoe:process.env.SHOE||'shoes05',sleeve:2.4,drop:.55,top:0x1b1c1f,low:0x17181d},hair:{color:0x0f0d0d,style:'mine',len:.007},look:{}},
  {name:'m1',sex:'m',height:1.71,smile:.7,shape:sh('male',{young:1}),skin:0x94613f,wear:W('male_casualsuit04','shoes01','short02')},
  {name:'m2',sex:'m',height:1.75,smile:.5,stout:.6,shape:sh('male',{young:.8,old:.2}),skin:0x9a6844,wear:W('male_casualsuit06','shoes02','short04',{brow:'eyebrow009'})},
  {name:'m3',sex:'m',height:1.68,smile:.8,shape:sh('male',{young:1}),skin:0xa9744f,wear:W('male_casualsuit03','shoes03','short01')},

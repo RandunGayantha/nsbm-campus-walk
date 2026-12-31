@@ -92,7 +92,7 @@ float texture2DCompare(`);
 }
 C.tonemapping_pars_fragment = C.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }', `
 vec3 CustomToneMapping( vec3 color ) { color = max( AgXToneMapping( color ), vec3( 0.0 ) );
-  float l = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = max( mix( vec3( l ), color, 1.32 ), vec3( 0.0 ) );
+  float l = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = max( mix( vec3( l ), color, 1.2 ), vec3( 0.0 ) );
   return clamp( pow( color, vec3( 1.16 ) ) * 1.12, 0.0, 1.0 ); }`);
 
 /** noise helpers usable in any hooked material */

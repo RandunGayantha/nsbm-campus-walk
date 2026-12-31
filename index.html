@@ -16,11 +16,12 @@
 #map{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(10,24,30,.72);pointer-events:none}#map.on{display:flex}#map canvas{border-radius:10px}
 #err{position:fixed;left:16px;right:16px;bottom:16px;display:none;background:#7a1f1f;padding:14px 16px;border-radius:8px;font:13px/1.45 Consolas,monospace;white-space:pre-wrap;max-height:45vh;overflow:auto;-webkit-user-select:text;user-select:text;z-index:9}
 @media(max-width:700px){#mini{width:120px;height:120px;right:12px;top:12px}#tour{top:140px;right:12px;width:120px;font-size:12px}.keys{display:none}}
+#says{position:fixed;inset:0;overflow:hidden;pointer-events:none}#says div{position:absolute;left:0;top:0;max-width:270px;width:max-content;padding:9px 14px;border-radius:16px 16px 16px 4px;background:rgba(255,255,255,.95);color:#17242c;font-size:16px;line-height:1.35;opacity:0;transform-origin:50% 100%;box-shadow:0 3px 14px rgba(0,0,0,.28)}#says .me{background:#7cc242;color:#10240a}.clean #says{display:none}
 #stick,#pad{display:none}.touch .keys{display:none}.tips{display:none}.touch .tips{display:block;margin-top:16px;font-size:14px;line-height:1.5;color:#c4d3d9}
 .touch #stick{display:block;position:fixed;left:calc(84px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;background:rgba(10,24,30,.22);border:2px solid rgba(255,255,255,.5)}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:rgba(255,255,255,.75)}
 .touch #pad{display:grid;grid-template-columns:repeat(3,58px);gap:10px;right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))}
-#pad button{height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,24,30,.42);color:#fff;font:600 14px "Segoe UI",system-ui,Arial;touch-action:none}.play #pad button{pointer-events:auto}#pad button.on{background:#7cc242;color:#10240a;border-color:#fff}#pad #bRun{grid-column:2}
+#pad button{height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(10,24,30,.42);color:#fff;font:600 14px "Segoe UI",system-ui,Arial;touch-action:none}.play #pad button{pointer-events:auto}#pad button.on{background:#7cc242;color:#10240a;border-color:#fff}#pad #bHi{font-size:12px;line-height:1.1}
 .touch #map.on{pointer-events:auto}
 .touch #mini{top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}.touch #tour{right:calc(12px + env(safe-area-inset-right))}
 @media(max-height:500px){#title{padding:20px max(24px,env(safe-area-inset-left))}#title h1{font-size:40px;max-width:none}#title p{margin:8px 0 14px;font-size:14px}#mini{width:92px;height:92px}#tour{top:108px;width:92px;font-size:11px}#tour b{font-size:13px;margin:0}#bar{margin:4px 0}.touch .tips{margin-top:10px;font-size:12px}}
@@ -31,21 +32,21 @@
 <div id="toast"><b></b><span></span></div><div id="map"><canvas></canvas></div>
 <div id="title"><h1>NSBM Campus Walk</h1><p>Walk around the green university: from the main gate, past the globe and the auditorium, to the pond, the faculties and the grounds.</p>
 <div id="load">Loading…</div><button id="go" style="display:none">Start walking</button>
-<div class="keys"><span><b>W A S D</b> walk</span><span><b>Shift</b> run</span><span><b>Mouse</b> look</span><span><b>Wheel</b> zoom</span><span><b>V</b> first person</span><span><b>M</b> map</span><span><b>Space</b> jump</span><span><b>H</b> hide display</span><span><b>G</b> best / fast graphics</span></div>
+<div class="keys"><span><b>W A S D</b> walk</span><span><b>Shift</b> run</span><span><b>Mouse</b> look</span><span><b>Wheel</b> zoom</span><span><b>V</b> first person</span><span><b>M</b> map</span><span><b>Space</b> jump</span><span><b>H</b> hide display</span><span><b>T</b> say hi</span><span><b>N</b> voices on / off</span><span><b>G</b> best / fast graphics</span></div>
 <div class="tips">Left thumb walks, right thumb looks round. Push the stick far to run. Two fingers on the right side zoom. The picture is widest with the phone turned sideways.</div>
 <div style="margin-top:14px;font-size:12px;color:#9fb2ba">Student project. Not an official NSBM website.</div></div>
-<div id="stick" class="hud"><i></i></div><div id="pad" class="hud"><button id="bHD">HD</button><button id="bView">View</button><button id="bMap">Map</button><button id="bRun">Run</button><button id="bJump">Jump</button></div>
+<div id="stick" class="hud"><i></i></div><div id="pad" class="hud"><button id="bHi">Say hi</button><button id="bHD">HD</button><button id="bView">View</button><button id="bMap">Map</button><button id="bRun">Run</button><button id="bJump">Jump</button></div>
 <div id="err"></div>
 <script>window.fail=function(e){var d=document.getElementById('err');d.style.display='block';if(d.textContent.length<4000)d.textContent+=(d.textContent?'\n':'Something went wrong. Please send this text back:\n')+(e&&(e.stack||e.message)||e)};
 addEventListener('error',function(e){fail(e.error||e.message)});addEventListener('unhandledrejection',function(e){fail(e.reason)});
 (function(){var o=console.error;console.error=function(){o.apply(console,arguments);var s=[].slice.call(arguments).join(' ');if(/THREE|shader|WebGL/i.test(s))fail(s)}})();</script>
 <script>
 /* phones and tablets get smaller files and lighter graphics. Add ?full or ?lite to the address to choose by hand. */
-(function(){var VERSION='my9mmv6u',q=location.search,coarse=matchMedia('(pointer: coarse)').matches,lite=/[?&]lite/.test(q)||(coarse&&!/[?&]full/.test(q)),n=0;
+(function(){var VERSION='myb7mbek',q=location.search,coarse=matchMedia('(pointer: coarse)').matches,lite=/[?&]lite/.test(q)||(coarse&&!/[?&]full/.test(q)),n=0;
 if(lite)try{n=+sessionStorage.nsbmBoot||0;sessionStorage.nsbmBoot=n+1}catch(e){}
 /* started twice without ever running well: the phone ran out of memory, so use the lightest settings */
 window.LITE=lite?(n>=2||navigator.deviceMemory<=2?2:1):0;if(lite)document.body.classList.add('touch');
-var F=(lite?['mobile/1.js','mobile/2.js','mobile/3.js']:['assets.js','surfaces.js','wardrobe.js','people.js']).concat('game.js'),k=0,L=document.getElementById('load');
+var F=(lite?['mobile/1.js','mobile/2.js','mobile/3.js']:['assets.js','surfaces.js','greens.js','wardrobe.js','people.js']).concat('game.js'),k=0,L=document.getElementById('load');
 F.forEach(function(f){var s=document.createElement('script');s.async=false;s.src=f+'?v='+VERSION;s.onload=function(){k++;if(k<F.length)L.textContent='Downloading… '+Math.round(k/F.length*100)+'%'};s.onerror=function(){fail('Could not download '+f+'. Check the internet connection and open the page again.')};document.body.appendChild(s)})})();
 </script>
 </body></html>

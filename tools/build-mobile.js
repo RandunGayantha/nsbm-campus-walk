@@ -1,7 +1,7 @@
 // Makes the small data files for phones (mobile/1.js, 2.js, 3.js) from assets.js, surfaces.js, wardrobe.js and people.js. Needs ffmpeg.
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), root = path.join(__dirname, '..'), out = path.join(root, 'mobile'); global.window = {};
-for (const f of ['assets', 'surfaces', 'wardrobe', 'people']) (0, eval)(fs.readFileSync(path.join(root, f + '.js'), 'utf8'));
-const W = window, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mob')), SKIP = new Set(['m3', 'm4']), used = k => new RegExp(`photo\\('${k}'`).test(SRC), SRC = fs.readdirSync(path.join(root, 'src')).map(f => fs.readFileSync(path.join(root, 'src', f), 'utf8')).join('\n');
+for (const f of ['assets', 'surfaces', 'greens', 'wardrobe', 'people']) (0, eval)(fs.readFileSync(path.join(root, f + '.js'), 'utf8'));
+const W = window, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mob')), SKIP = new Set(['m3', 'm4']), used = k => new RegExp(`(photo|tx)\\('${k}'`).test(SRC), SRC = fs.readdirSync(path.join(root, 'src')).map(f => fs.readFileSync(path.join(root, 'src', f), 'utf8')).join('\n');
 let n = 0; const small = (u, w, h) => new Promise((ok, no) => { const webp = u.startsWith('data:image/webp'), a = path.join(tmp, 'i' + n + (webp ? '.webp' : '.jpg')), b = path.join(tmp, 'o' + n++ + (webp ? '.webp' : '.jpg')); fs.writeFileSync(a, Buffer.from(u.split(',')[1], 'base64'));
   cp.execFile('ffmpeg', ['-v', 'error', '-y', '-i', a, '-vf', `scale='min(iw,${w})':'min(ih,${h})':flags=area`, ...(webp ? ['-c:v', 'libwebp', '-q:v', '82'] : ['-q:v', '4']), b], e => e ? no(e) : ok(`data:image/${webp ? 'webp' : 'jpeg'};base64,` + fs.readFileSync(b).toString('base64'))) });
 (async () => {

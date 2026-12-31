@@ -4,6 +4,7 @@ import * as L from './layout.js';
 import { building, box, bar, face, edge, flat, arcBar, sign, posts, zones, vines, roofBush, COL, Zone } from './buildings.js';
 import { hook, canvasTex, rr, rnd, clamp } from './gfx.js';
 import { hill, at, tagged, LV, RING, STAIR } from './terrain.js';
+import { LAND } from './land.js';
 const W = L.W, PI = Math.PI, D = PI / 180, O = [0, 0], pol = (r, a) => [Math.sin(a * D) * r, -Math.cos(a * D) * r], Zo = k => zones[k] || (zones[k] = new Zone());
 const std = (c, r = .85, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
 export const hedges = tagged(), planters = tagged(); // plants that stand on walls and in stone boxes: [x, z, y, size]
@@ -117,11 +118,15 @@ export function gate(scene, water) {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(w - .1, 2.65), std(0xffffff, .55, { map: t })); b.position.set(x, 2.37, y + .125); b.receiveShadow = true; scene.add(b) }
 }
 /** the steel globe: a small earth inside tilted rings, with a long needle */
-export function globe(scene, x, z, earth) {
-  const steel = std(0xc9ccd0, .26, { metalness: .85 }), g = new THREE.Group(), n = 13, rings = new THREE.InstancedMesh(new THREE.TorusGeometry(1, .017, 8, 72), steel, n + 3), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = 2.15; g.position.set(x, 3.75, z); g.rotation.set(.12, 0, -.42);
-  for (let i = 0; i < n; i++) { const t = (i / (n - 1) - .5) * 2.5, r = R * Math.cos(t); M.compose(new THREE.Vector3(0, R * Math.sin(t), 0), Q.setFromEuler(new THREE.Euler(PI / 2, 0, 0)), new THREE.Vector3(r, r, 1.6)); rings.setMatrixAt(i, M) } for (let i = 0; i < 3; i++) { M.compose(new THREE.Vector3(), Q.setFromEuler(new THREE.Euler(0, i * PI / 3, 0)), new THREE.Vector3(R, R, 1.2)); rings.setMatrixAt(n + i, M) }
-  const tail = new THREE.Mesh(new THREE.TorusGeometry(2.75, .075, 8, 60, PI * .95), steel); tail.rotation.set(PI / 2, 0, 2.6); tail.scale.z = 2.6; tail.position.y = -.5; const needle = new THREE.Mesh(new THREE.CylinderGeometry(.015, .075, 2.6, 12), steel); needle.position.y = R + 1.1; const foot = new THREE.Mesh(new THREE.CylinderGeometry(.16, .3, 1.7, 20), steel); foot.position.set(x + .3, 1.75, z);
-  g.add(rings, tail, needle, earth); earth.position.set(0, 0, 0); earth.scale.setScalar(.78); scene.add(g, foot); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true }); foot.castShadow = true;
+export function globe(scene, x, z) {
+  const steel = std(0xaeb8c0, .3, { metalness: .8 }), blue = std(0x5f7482, .42, { metalness: .6 }), g = new THREE.Group(), R = 2.05, Q = new THREE.Quaternion(), M = new THREE.Matrix4(); g.position.set(x, 3.7, z); g.rotation.set(.1, -.5, -.41);
+  /* continents cut out of steel sheet */
+  const t = canvasTex(1024, 512, q => { q.clearRect(0, 0, 1024, 512); q.fillStyle = '#fff'; for (const p of LAND) { q.beginPath(); for (let i = 0; i < p.length; i += 2) q.lineTo((p[i] + 180) / 360 * 1024, (90 - p[i + 1]) / 180 * 512); q.fill() } }), land = new THREE.Mesh(new THREE.SphereGeometry(R, 72, 48), hook(std(0x8d9ca8, .36, { map: t, alphaTest: .5, metalness: .7, side: THREE.DoubleSide }), 'plate', { frag: [['color_fragment', 'diffuseColor.rgb *= 0.8 + 0.4 * zT( vWPos * 3.0 );']] })); g.add(land);
+  const n = 11, m = 12, rings = new THREE.InstancedMesh(new THREE.TorusGeometry(1, .011, 6, 72), steel, n + m / 2); for (let i = 0; i < n; i++) { const a = ((i + 1) / (n + 1) - .5) * PI, r = R * Math.cos(a) * .995; M.compose(new THREE.Vector3(0, R * Math.sin(a), 0), Q.setFromEuler(new THREE.Euler(PI / 2, 0, 0)), new THREE.Vector3(r, r, 1)); rings.setMatrixAt(i, M) } for (let i = 0; i < m / 2; i++) { M.compose(new THREE.Vector3(), Q.setFromEuler(new THREE.Euler(0, i * 2 * PI / m, 0)), new THREE.Vector3(R, R, 1)); rings.setMatrixAt(n + i, M) } g.add(rings);
+  /* flat bands that swirl round the upper half and lift off at the end */
+  for (let b = 0; b < 6; b++) { const p = [], ix = [], N = 70, h0 = 1.5 - b * .27, a0 = b * .35, len = 4.6 - b * .25; for (let i = 0; i <= N; i++) { const s = i / N, y = h0 - s * .5, out = R + .07 + .62 * Math.pow(s, 5), r = Math.sqrt(Math.max(.05, R * R - y * y)) / R * out, a = a0 + s * len, wd = .085 * Math.min(1, (1 - s) * 5 + .15); for (const k of [-1, 1]) p.push(Math.cos(a) * r, y + k * wd, Math.sin(a) * r); if (i) { const o = i * 2; ix.push(o - 2, o - 1, o, o, o - 1, o + 1) } } const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); e.setIndex(ix); e.computeVertexNormals(); g.add(new THREE.Mesh(e, std(0xc6ccd1, .28, { metalness: .8, side: THREE.DoubleSide }))) }
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.13, .2, 2 * R + 1.1, 20), blue); pole.position.y = -.5; const needle = new THREE.Mesh(new THREE.CylinderGeometry(.012, .15, 2.5, 16), blue); needle.position.y = R + 1.25; g.add(pole, needle);
+  scene.add(g); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true });
 }
 
 /* ---------- the NSBM Shop ---------- */

@@ -13,9 +13,12 @@ Phone: left thumb walks (push far to run), right thumb looks round, two fingers 
 - `src/details.js` holds the close-up things from the ground photos: entrances, steps, stone walls, pond terrace, theatre, gate water wall, globe, shop.
 - `src/terrain.js` holds the shape of the land (the campus stands on a hill; heights from public SRTM data and photos). Everything is laid out flat and `hill(x, z)` lifts it. Change road heights in the list `P` and building levels in `LV`.
 - `src/extras.js` holds the places from the December 30 photos: C1 steps, the staircase with the Barista cafe, radio mast, unfinished tower, memorial stone, signs.
+- `src/talk.js` holds what students say and do when they notice the player (T = say hi, N = voices on/off). Add your own lines to the lists at the top. The voices are the browser's own.
+- `greens.js` holds plant pictures made from scanned leaves (`node tools/build-leaves.js <folder with ambientCG LeafSets>`).
+- `src/land.js` holds the continents for the steel globe (Natural Earth, public domain).
 - `src/life.js` holds the benches, bins, drain covers, fallen leaves and birds.
 - `src/post.js` holds the finishing passes: contact shade, glow, sharpening, film look. Key G switches between best and fast graphics.
-- `tools/face.js` shapes the player's head from the photos in `me/`. To rebuild the player: `cd tools`, then `node build-people.js . ../people.js` (needs ffmpeg).
+- `tools/face.js` shapes the player's head from private photos (`me/`, and the file named in `tools/face-photo.txt`; neither is in this repository). To rebuild the player: `cd tools`, then `node build-people.js . ../people.js` (needs ffmpeg).
 - `src/people.js` moves the people. The walk and run come from recordings of real people; standing and talking are made by hand in `tools/build-motion.js`, which writes `src/motion.js`.
 - `wardrobe.js` holds clothes, hair and skin pictures (`node tools/build-wardrobe.js`). `surfaces.js` holds the road, wall, stone and bark photos (`node tools/build-textures.js <folder with ambientCG downloads>`).
 - If the player's body changes, run `build-people.js` first, then `build-motion.js`, then `build.js`.
