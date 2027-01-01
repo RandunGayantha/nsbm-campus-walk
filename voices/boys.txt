@@ -60,3 +60,40 @@ b59  අඩෝ! කොහෙද යන්නේ?
 b60  එළ මචං, මාර ලුක් එකක්!
 b61  තේ එකක් බොමුද?
 b62  එළ එළ!
+b63  Bro, seriously? Give us some space.
+b64  Machan, can you not see we are busy?
+b65  What are you looking at?
+b66  Go and find your own girlfriend!
+b67  Keep walking, man.
+b68  Not now, bro. Not now.
+b69  Bro, five more minutes.
+b70  It works on my machine.
+b71  Do not talk to me, I am debugging.
+b72  Do you have a charger?
+b73  Who deleted the database?
+b74  Almost finished... I said that three hours ago.
+b75  Okay, okay! I am going!
+b76  Relax, man! Relax!
+b77  I do not want trouble!
+b78  Somebody call security!
+b79  Oh, you want to fight?
+b80  Big mistake, bro!
+b81  Come on then!
+b82  You picked the wrong guy!
+b83  That is it!
+b84  Stay down, hero.
+b85  Next time, think first.
+b86  Too easy.
+b87  Fight! Fight! Fight!
+b88  Somebody stop them!
+b89  Oh, that must hurt!
+b90  Bro, do you know where the canteen is?
+b91  High five, bro!
+b92  Machan, do you have change for the bus?
+b93  Hey, can you take our photo?
+b94  Bro, want to join our cricket team?
+b95  Thanks, bro!
+b96  You are a legend, machan.
+b97  Nice one!
+b98  Okay... never mind.
+b99  මචං, පොඩ්ඩක් එහාට වෙයන්!

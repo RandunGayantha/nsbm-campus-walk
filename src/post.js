@@ -31,7 +31,7 @@ void main() { vec4 s = big( vUv ); vec3 a = texture2D( tC, vUv + vec2( uPx.x, 0.
   gl_FragColor.rgb += ( fract( sin( dot( gl_FragCoord.xy + uSeed, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) * 0.014; }`;
 
 export function makePost(R, scene, cam) {
-  const V2 = THREE.Vector2, ok = R.capabilities.isWebGL2 && R.extensions.has('EXT_color_buffer_float'), o = { level: ok && !LITE ? 2 : 0, ok };
+  const V2 = THREE.Vector2, ok = R.capabilities.isWebGL2 && R.extensions.has('EXT_color_buffer_float'), o = { level: ok && !LITE ? 2 : 0, ok, keep: !LITE }; /* keep: computers draw the fast picture through the same passes, so no graphics program has to be made again (that froze the game) */
   if (!ok) { o.setSize = () => { }; o.render = () => R.render(scene, cam); return o }
   const half = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }, rt = () => new THREE.WebGLRenderTarget(4, 4, half);
   const main = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); main.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
@@ -40,13 +40,13 @@ export function makePost(R, scene, cam) {
   const mAO = mat(AO, { tD: main.depthTexture, uPx: new V2(), uTan: new V2(), uNF: new V2() }), mB = mat(BLUR, { tA: aoA.texture, uPx: new V2() }), mD = mat(DOWN, { tA: null, uPx: new V2() }), mU = mat(UP, { tA: null, tB: null, uPx: new V2() }), mL = mat(LAST, { tC: main.texture, tAO: white, tG: null, uPx: new V2(), uAO: 1, uSeed: 0 });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const tri = new THREE.Mesh(g, mL), sc = new THREE.Scene(), oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); tri.frustumCulled = false; sc.add(tri);
   const pass = (m, to) => { tri.material = m; R.setRenderTarget(to); R.render(sc, oc) };
-  o.setSize = (w, h) => { if (!o.level) return; w = Math.max(8, Math.floor(w)); h = Math.max(8, Math.floor(h)); main.samples = w * h > 2.3e6 ? 2 : 4; main.setSize(w, h); const a = Math.ceil(w / 2), b = Math.ceil(h / 2); aoA.setSize(a, b); aoB.setSize(a, b); dn.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); up.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); mAO.uniforms.uPx.value.set(1 / w, 1 / h); mB.uniforms.uPx.value.set(1 / a, 1 / b); mL.uniforms.uPx.value.set(1 / w, 1 / h) };
+  o.setSize = (w, h) => { if (!o.level && !o.keep) return; w = Math.max(8, Math.floor(w)); h = Math.max(8, Math.floor(h)); main.samples = !o.level ? 2 : w * h > 2.3e6 ? 2 : 4; main.setSize(w, h); const a = Math.ceil(w / 2), b = Math.ceil(h / 2); aoA.setSize(a, b); aoB.setSize(a, b); dn.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); up.forEach((t, i) => t.setSize(Math.max(2, w >> (i + 2)), Math.max(2, h >> (i + 2)))); mAO.uniforms.uPx.value.set(1 / w, 1 / h); mB.uniforms.uPx.value.set(1 / a, 1 / b); mL.uniforms.uPx.value.set(1 / w, 1 / h) };
   o.render = () => {
-    if (!o.level) { R.setRenderTarget(null); R.render(scene, cam); return }
+    if (!o.level && !o.keep) { R.setRenderTarget(null); R.render(scene, cam); return }
     R.setRenderTarget(main); R.render(scene, cam);
     if (o.level > 1) { const t = Math.tan(cam.fov * Math.PI / 360); mAO.uniforms.uTan.value.set(t * cam.aspect, t); mAO.uniforms.uNF.value.set(cam.near, cam.far); pass(mAO, aoA); pass(mB, aoB) }
-    let src = main; dn.forEach((t, i) => { mD.uniforms.tA.value = src.texture; mD.uniforms.uPx.value.set(1 / src.width, 1 / src.height); pass(mD, t); src = t });
-    for (let i = 3; i >= 0; i--) { mU.uniforms.tA.value = src.texture; mU.uniforms.tB.value = dn[i].texture; mU.uniforms.uPx.value.set(1 / src.width, 1 / src.height); pass(mU, up[i]); src = up[i] }
-    const u = mL.uniforms; u.tG.value = src.texture; u.tAO.value = o.level > 1 ? aoB.texture : white; u.uSeed.value = (u.uSeed.value + 7.13) % 61; pass(mL, null) };
+    let src = main; if (o.level) { dn.forEach((t, i) => { mD.uniforms.tA.value = src.texture; mD.uniforms.uPx.value.set(1 / src.width, 1 / src.height); pass(mD, t); src = t });
+    for (let i = 3; i >= 0; i--) { mU.uniforms.tA.value = src.texture; mU.uniforms.tB.value = dn[i].texture; mU.uniforms.uPx.value.set(1 / src.width, 1 / src.height); pass(mU, up[i]); src = up[i] } }
+    const u = mL.uniforms; u.tG.value = o.level ? src.texture : main.texture; u.tAO.value = o.level > 1 ? aoB.texture : white; u.uSeed.value = (u.uSeed.value + 7.13) % 61; pass(mL, null) };
   return o;
 }

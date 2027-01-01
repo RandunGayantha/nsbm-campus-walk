@@ -45,7 +45,10 @@ export const KIDNEY = smooth(Ws([[437, 1430], [460, 1410], [490, 1390], [530, 13
 export const OVAL = (() => { const c = W(646, 1567); return Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2; return [c[0] + Math.cos(a) * 18.4, c[1] + Math.sin(a) * 7.2] }) })();
 export const POND = { r: 12.7, rim: 18 };
 export const GATE_ISLE = smooth(Ws([[612, 1782], [672, 1782], [674, 1830], [660, 1850], [643, 1855], [625, 1850], [611, 1830]]), true);
-export const ISLANDS = [KIDNEY, OVAL, arc(0, 0, POND.rim, 0, 360, 72), GATE_ISLE];
+/* oval bed in front of the canteen porch */
+export const ISLE = Array.from({ length: 36 }, (_, i) => { const a = i / 36 * Math.PI * 2, u = Math.cos(a) * 3.2, v = Math.sin(a) * 8; return [66.2 + u * .98 + v * .17, -31 - u * .17 + v * .98] });
+ASPHALT.push([[57, -44], [64, -49], [71, -46], [70.5, -34], [73, -28], [71, -16], [62, -11], [58, -20]]);
+export const ISLANDS = [KIDNEY, OVAL, arc(0, 0, POND.rim, 0, 360, 72), GATE_ISLE, ISLE];
 
 /* ---------- paved areas on the land ---------- */
 export const STAGE = { c: W(725, 1165), r: 12.4 };
@@ -60,6 +63,7 @@ export const CREAM = [ // light paving stones
   { poly: [...arc(0, 0, 76, -71, -41, 10), ...arc(0, 0, 84, -41, -71, 10)] }, { poly: Ws([[606, 1708], [680, 1708], [680, 1784], [606, 1784]]) },
   line([692, 1000], [692, 1075], 4.5), line([285, 700], [385, 775], 3), line([1062, 1445], [1140, 1452], 4),
 ];
+CREAM.push([...arc(0, 0, 27.5, 20, 37, 6), ...arc(0, 0, 51.4, 37, 20, 6)].reduce((o, p) => (o.poly.push(p), o), { poly: [] })); // court between the library ring and the stair tower
 export const COBBLE = [ // darker grey-brown paving
   line([442, 989], [886, 992], 5.2), line([810, 1185], [975, 1164], 5), { poly: Ws([[800, 1190], [880, 1185], [850, 1240], [800, 1240]]) },
   { poly: Ws([[432, 1000], [436, 1212], [385, 1216], [335, 1180], [330, 1100], [365, 1050], [402, 1008]]) },
@@ -126,6 +130,8 @@ b('SH1', 4.5, [[217, 1640], [305, 1597], [332, 1655], [247, 1702]]);
 b('SM1', 4, [[192, 685], [225, 695], [187, 752], [150, 745]]);
 b('SM2', 4, [[92, 1017], [140, 1015], [142, 1060], [97, 1062]]); b('SM3', 4, [[180, 1015], [225, 1012], [228, 1045], [183, 1050]]);
 b('SH2', 4, [[145, 1330], [180, 1325], [190, 1390], [155, 1397]]); b('SH3', 4, [[163, 1418], [200, 1412], [218, 1490], [180, 1500]]);
+b('C1T', 19, sector(78.5, 90, 4.5, 13, 3), { world: 1 }); // white tower over the entrance of C1
+b('BNT', 24, sector(35, 44.4, 19.4, 26.5, 2), { world: 1 }); // stair tower behind the pond
 b('NT', 40, [[-184, 34], [-160, 34], [-160, 54], [-184, 54]], { world: 1 }); // the tower that is still being built
 /* the land falls away behind the faculties, so their back wings stand lower and are taller */
 for (const [k, h] of [['C2A', 26.6], ['C2D', 17.2], ['C1A', 25], ['C1B', 20], ['C1C', 25], ['C1D', 20.4], ['C3A', 19.5], ['C3B', 19.8], ['C3M', 15]]) B[k].h = h;

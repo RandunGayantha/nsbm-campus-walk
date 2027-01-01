@@ -4,8 +4,8 @@ import * as L from './layout.js';
 const D = Math.PI / 180, { x0, z0, w, d } = L.BOUNDS;
 export const CELL = 2, NX = w / CELL + 1, NZ = d / CELL + 1;
 /** level of each building's ground floor, in metres; the gate is 0 */
-export const LV = { A1: -1, AH: -1, PORCH: -1, AN: -3, B1: -3, B2: -3, BN: -3, B3: -3, B1P: -3, C2B: -6.2, C2C: -6.2, C2FL: -6.2, C2FR: -6.2, C2T: -6.2, C2A: -11, C2D: -8.6, C1E: -4.99, C1F: -4.99, C1A: -10.5, C1B: -7.5, C1C: -10.5, C1D: -8, C3A: -7.5, C3B: -7.8, C3C: -5.7, C3M: -7, D1A: -11.7, D1B: -11.7, D1R: -11.7, D1C: -11.7, SAIL: -11.7, CANT: -7, CAN2: -5.9, E1W: -2.6, E1G: -2.6, E1T: -2.6, E1S: -2.6, D2N: -3.4, D2W: -3.4, D2E: -3.4, D2F: -3.4, GL: 0, GR: 0, GO: 0, SH1: -.1, SM1: -7.6, SM2: -4.6, SM3: -3.9, SH2: -1.6, SH3: -.8, NT: -8 };
-export const RING = -3, FIELD = -2.6, C1ROAD = -5.95, STREET = .2, STAIR = { x0: -62.4, x1: -57.4, z0: 59.4, z1: 64, lo: -4.9, hi: -3, n: 12 };
+export const LV = { A1: -1, AH: -1, PORCH: -1, AN: -3, B1: -3, B2: -3, BN: -3, B3: -3, B1P: -3, C2B: -6.2, C2C: -6.2, C2FL: -6.2, C2FR: -6.2, C2T: -6.2, C2A: -11, C2D: -8.6, C1E: -4.99, C1F: -4.99, C1T: -4.99, BNT: -3, C1A: -10.5, C1B: -7.5, C1C: -10.5, C1D: -8, C3A: -7.5, C3B: -7.8, C3C: -5.7, C3M: -7, D1A: -11.7, D1B: -11.7, D1R: -11.7, D1C: -11.7, SAIL: -11.7, CANT: -7, CAN2: -5.9, E1W: -2.6, E1G: -2.6, E1T: -2.6, E1S: -2.6, D2N: -3.4, D2W: -3.4, D2E: -3.4, D2F: -3.4, GL: 0, GR: 0, GO: 0, SH1: -.1, SM1: -7.6, SM2: -4.6, SM3: -3.9, SH2: -1.6, SH3: -.8, NT: -8 };
+export const RING = -3, FIELD = -2.6, C1ROAD = -5.95, STREET = .2, PLAZA = -2.95, GARDEN = .42, STAIR = { x0: -62.4, x1: -57.4, z0: 59.4, z1: 64, lo: -4.9, hi: -3, n: 12 };
 /* known heights: along the roads, and round the edge */
 const P = [[-85, 131, -1.2], [-83, 108, -2.4], [-81, 86, -3.6], [-71, 62, -4.9], [-63, 43, -5.6], [-66, 18, -6.1], [-70, -5, -6.2], [-62, -29, -6.3], [-49, -47, -6.2], [-26, -59, -6], [-3, -62, -5.9], [20, -59, -5.8], [43, -46, -5.5], [58, -25, -5.2], [63, -3, -4.6], [55, 20, -3.8], [44, 40, -3.1], [46, 64, -2.7], [52, 86, -2.2], [58, 110, -1.5], [62, 133, -.8],
   [-60, 155, -.5], [40, 160, -.3], [-12, 137, -.8], [-12, 166, -.2], [-12, 190, 0], [-70, 172, -.2], [55, 180, -.1], [-121, 45, -7], [-100, 62, -5.4], [-145, -5, -9.5], [-152, -59, -11.5], [-130, -109, -12.5], [-87, -146, -13], [-32, -161, -13], [23, -159, -12.5], [72, -138, -11.8], [119, -108, -10.2], [144, -59, -8],
@@ -35,6 +35,12 @@ const area = (p, m, f) => { const X = p.map(q => q[0]), Z = p.map(q => q[1]); ea
   for (const k in L.B) if (LV[k] != null && !'E1 D2'.includes(k.slice(0, 2))) flat(L.B[k].p, LV[k]); for (const k in L.B) if ('E1 D2'.includes(k.slice(0, 2))) flat(L.B[k].p, LV[k]);
   flat(L.arc(0, 0, 79.6, -78, -39, 20).concat(L.arc(0, 0, 70, -39, -78, 20)), -6.3, 0); // the forecourt of the computing faculty
   each(-62, -90, 40, -60, (x, z, k) => { const r = Math.hypot(x, z), a = Math.atan2(x, -z) / D; if (r > 70 && r < 74.9 && a > -30 && a < 16) { F[k] = 2; H[k] = C1ROAD + Math.max(0, r - 71.4) / 3.5 * .9 - (r > 71.4 ? .06 : 0) } }); // under the entrance steps
+  /* the plaza west of the restaurant is level; a stone wall holds it above the road */
+  { const r = L.ROADS[0].p, e = []; for (let i = 18; i < 50; i += 3) { const a = r[i - 1], b = r[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); e.push([r[i][0] - (b[1] - a[1]) / l * 9.6, r[i][1] + (b[0] - a[0]) / l * 9.6]) } flat([...e, [-57, 66.5], [-54, 108]], PLAZA, 0) }
+  /* the globe garden is a raised bed */
+  flat(L.OVAL.map(p => [-12.3 + (p[0] + 12.3) * .9, 168.7 + (p[1] - 168.7) * .78]), GARDEN, 0);
+  /* under the steps from the ring road up to the court behind the pond */
+  each(20, -54, 44, -30, (x, z, k) => { const r = Math.hypot(x, z), a = Math.atan2(x, -z) / D; if (r > 50.3 && r < 54.6 && a > 36.5 && a < 42.5) { F[k] = 2; H[k] = RING - .35 - Math.max(0, r - 50.6) / 3.3 * 2.5 } });
   each(STAIR.x0 - 2, STAIR.z0 - 2, STAIR.x1, STAIR.z1 + 2, (x, z, k) => { F[k] = 2; H[k] = STAIR.lo + Math.max(0, (x - STAIR.x0) / (STAIR.x1 - STAIR.x0)) * (STAIR.hi - STAIR.lo) - (x > STAIR.x0 + .5 ? .2 : 0) });
   each(x0, 201, x0 + w, z0 + d, (x, z, k) => { F[k] = 2; H[k] = STREET });
   /* everything in between: an even slope from one to the other */

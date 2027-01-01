@@ -74,3 +74,33 @@ g73  හායි! කොහොමද?
 g74  ෂර්ට් එක නම් මරු!
 g75  කොහෙද යන්නේ?
 g76  හරි හරි, පස්සෙ හම්බවෙමු!
+g77  Excuse me! Can we have some privacy?
+g78  Do you mind? We are busy here.
+g79  Go away! This is our place.
+g80  Why are you looking at us?
+g81  So rude! Find another bench.
+g82  You ruined the moment!
+g83  Shh, I am working.
+g84  The deadline is at midnight. Please, not now.
+g85  Do you know Python? My code is crying.
+g86  One minute... almost done.
+g87  Wait, do not touch the laptop!
+g88  I have been here since morning.
+g89  Hey! What are you doing?
+g90  Help! Somebody call security!
+g91  Are you crazy?
+g92  Stop it!
+g93  Stay away from me!
+g94  Stop fighting!
+g95  Oh my god, a fight!
+g96  Somebody do something!
+g97  Excuse me, can you take a photo of us?
+g98  Hi! Do you know where the library is?
+g99  Sorry, do you have a pen?
+g100  Can I ask you something? Are you single?
+g101  Hey, can you help me with this assignment?
+g102  Thank you so much!
+g103  You are the best!
+g104  Aww, thanks!
+g105  Okay... never mind.
+g106  අනේ, පොඩ්ඩක් එහාට යනවද?

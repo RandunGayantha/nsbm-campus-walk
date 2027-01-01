@@ -11,3 +11,5 @@ tools/mocap/
 tools/face-photo.txt
 # long original voice takes; the cut clips are in voices/clips
 voices/*.mp3
+# private source videos
+videos/
